@@ -1,4 +1,3 @@
-
 # Registre de decisions (ADR simplificat)
 
 Una entrada per decisió rellevant. No substitueix el registre setmanal:
@@ -6,7 +5,7 @@ l'explica.
 
 ---
 
-## D1 · Data: … · Àmbit: dades
+## D1 · Data: … · Àmbit: dades / abast
 
 - **Context:** …
 - **Decisió:** …
@@ -17,22 +16,45 @@ l'explica.
 
 ---
 
-## D2 · Data: … · Àmbit: modelatge
+## D2 · Data: … · Àmbit: partició temporal
 
 - **Context:** …
-- **Decisió:** …
-- **Alternatives considerades:** …
-- **Motiu:** …
+- **Decisió:** entrenament 2022–2024, validació 2025, prova 2026 reservada.
+- **Alternatives considerades:** partició aleatòria (descartada per fuga temporal).
+- **Motiu:** respectar el tall temporal indicat al curs.
+- **Conseqüències:** …
+- **Evidència:** `data/derived/particions.csv`.
+
+---
+
+## D3 · Data: … · Àmbit: predictors
+
+- **Context:** …
+- **Decisió:** excloure `revenue`, `website_sessions`, `marketing_spend`,
+  `avg_discount`, `closing_stock_units`, `stockout` del mateix mes.
+- **Alternatives considerades:** incloure'ls (descartat: informació posterior).
+- **Motiu:** només es coneixen al tancament.
+- **Conseqüències:** …
+- **Evidència:** exemple de fuga a `evidencies/s2_*`.
+
+---
+
+## D4 · Data: … · Àmbit: imputació
+
+- **Context:** …
+- **Decisió:** imputar només amb estadístics d'entrenament.
+- **Alternatives considerades:** imputar amb tota la mostra (descartat: fuga).
+- **Motiu:** evitar filtrar informació de validació.
 - **Conseqüències:** …
 - **Evidència:** …
 
 ---
 
-## D3 · Data: … · Àmbit: segmentació
+## D5 · Data: … · Àmbit: baseline
 
 - **Context:** …
-- **Decisió:** …
-- **Alternatives considerades:** …
+- **Decisió:** baseline = `lag_12` per sèrie; alternativa = mitjana de grup (train).
+- **Alternatives considerades:** mitjana global; mitjana de grup sense estacionalitat.
 - **Motiu:** …
 - **Conseqüències:** …
-- **Evidència:** …
+- **Evidència:** `data/derived/baseline_resultats.csv`.

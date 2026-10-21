@@ -1,16 +1,15 @@
-
 # Registre de treball i revisions
 
 ## Taula de seguiment
 
-| Setmana  | Evidència: fitxer o enllaç | Què funciona / què falta | Decisió i motiu | Revisió docent i pròxim pas |
-| -------- | ---------------------------- | -------------------------- | ---------------- | ----------------------------- |
-| 1 · CP1 | …                           | …                         | …               | (pendent docent) → Setmana 2 |
-| 2 · CP2 | …                           | …                         | …               | …                            |
-| 3        | …                           | …                         | …               | …                            |
-| 4 · CP3 | …                           | …                         | …               | …                            |
-| 5        | …                           | …                         | …               | …                            |
-| 6 · CP4 | …                           | …                         | …               | …                            |
+| Setmana | Evidència: fitxer o enllaç | Què funciona / què falta | Decisió i motiu | Revisió docent i pròxim pas |
+|---|---|---|---|---|
+| 1 · CP1 | `notebooks/01_EDA_equipo.ipynb`, `docs/CP1_fitxa.md`, `evidencies/s1_*` | … | … | (pendent docent) → S2 |
+| 2 · CP2 | `notebooks/02_preparacio_baseline.ipynb`, `docs/CP2_fitxa.md`, `evidencies/s2_*` | … | … | (pendent docent) → S3 |
+| 3 | … | … | … | … |
+| 4 · CP3 | … | … | … | … |
+| 5 | … | … | … | … |
+| 6 · CP4 | … | … | … | … |
 
 ## Detall CP1 (Setmana 1)
 
@@ -23,4 +22,18 @@
 - **Decisió tècnica:** …
 - **Alternatives descartades:** …
 - **Feedback docent:** (pendent)
-- **Acció següent:** preparar partició temporal i baseline (Setmana 2).
+- **Acció següent:** S2, partició temporal i referències.
+
+## Detall CP2 (Setmana 2)
+
+- **Equip:** …
+- **Data:** …
+- **Objectiu:** preparació reproduïble i referència.
+- **Treball acabat:** …
+- **Bloqueig:** …
+- **Proves fetes:** MAE i WAPE de dues referències; exemple de fuga.
+- **Decisió tècnica:** baseline `lag_12`; imputació només amb train.
+- **Alternatives descartades:** mitjana global (no captura estacionalitat);
+  usar `revenue` o `website_sessions` (fuga temporal).
+- **Feedback docent:** (pendent)
+- **Acció següent:** S3, apartats 3–4 del Notebook 02.
