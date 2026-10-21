@@ -1,0 +1,26 @@
+
+# Registre de treball i revisions
+
+## Taula de seguiment
+
+| Setmana  | Evidència: fitxer o enllaç | Què funciona / què falta | Decisió i motiu | Revisió docent i pròxim pas |
+| -------- | ---------------------------- | -------------------------- | ---------------- | ----------------------------- |
+| 1 · CP1 | …                           | …                         | …               | (pendent docent) → Setmana 2 |
+| 2 · CP2 | …                           | …                         | …               | …                            |
+| 3        | …                           | …                         | …               | …                            |
+| 4 · CP3 | …                           | …                         | …               | …                            |
+| 5        | …                           | …                         | …               | …                            |
+| 6 · CP4 | …                           | …                         | …               | …                            |
+
+## Detall CP1 (Setmana 1)
+
+- **Equip:** …
+- **Data:** …
+- **Objectiu:** …
+- **Treball acabat:** …
+- **Bloqueig:** …
+- **Proves fetes:** …
+- **Decisió tècnica:** …
+- **Alternatives descartades:** …
+- **Feedback docent:** (pendent)
+- **Acció següent:** preparar partició temporal i baseline (Setmana 2).
