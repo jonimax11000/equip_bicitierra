@@ -1,0 +1,63 @@
+id_model,model,num_variables,variables,periode,mae,error_sobre_vendes_pct
+26,channel + product_line + region + campaign (Recents (2024-2025)),4,channel + product_line + region + campaign,Recents (2024-2025),25.25,21.17
+57,channel + product_line + region + campaign (Històric (2021-2025)),4,channel + product_line + region + campaign,Històric (2021-2025),26.5,22.23
+16,channel + product_line + region (Recents (2024-2025)),3,channel + product_line + region,Recents (2024-2025),26.85,22.52
+31,channel + product_line + region + campaign + stockout (Recents (2024-2025)),5,channel + product_line + region + campaign + stockout,Recents (2024-2025),27.23,22.83
+27,channel + product_line + region + stockout (Recents (2024-2025)),4,channel + product_line + region + stockout,Recents (2024-2025),27.31,22.9
+22,product_line + region + campaign (Recents (2024-2025)),3,product_line + region + campaign,Recents (2024-2025),27.44,23.01
+62,channel + product_line + region + campaign + stockout (Històric (2021-2025)),5,channel + product_line + region + campaign + stockout,Històric (2021-2025),27.78,23.29
+47,channel + product_line + region (Històric (2021-2025)),3,channel + product_line + region,Històric (2021-2025),28.17,23.62
+53,product_line + region + campaign (Històric (2021-2025)),3,product_line + region + campaign,Històric (2021-2025),28.27,23.71
+61,product_line + region + campaign + stockout (Històric (2021-2025)),4,product_line + region + campaign + stockout,Històric (2021-2025),28.64,24.02
+58,channel + product_line + region + stockout (Històric (2021-2025)),4,channel + product_line + region + stockout,Històric (2021-2025),28.68,24.05
+10,product_line + region (Recents (2024-2025)),2,product_line + region,Recents (2024-2025),28.86,24.2
+30,product_line + region + campaign + stockout (Recents (2024-2025)),4,product_line + region + campaign + stockout,Recents (2024-2025),28.95,24.28
+23,product_line + region + stockout (Recents (2024-2025)),3,product_line + region + stockout,Recents (2024-2025),29.48,24.73
+17,channel + product_line + campaign (Recents (2024-2025)),3,channel + product_line + campaign,Recents (2024-2025),29.86,25.04
+41,product_line + region (Històric (2021-2025)),2,product_line + region,Històric (2021-2025),30.11,25.25
+6,channel + product_line (Recents (2024-2025)),2,channel + product_line,Recents (2024-2025),30.29,25.4
+18,channel + product_line + stockout (Recents (2024-2025)),3,channel + product_line + stockout,Recents (2024-2025),30.39,25.49
+54,product_line + region + stockout (Històric (2021-2025)),3,product_line + region + stockout,Històric (2021-2025),30.76,25.8
+48,channel + product_line + campaign (Històric (2021-2025)),3,channel + product_line + campaign,Històric (2021-2025),31.02,26.02
+49,channel + product_line + stockout (Històric (2021-2025)),3,channel + product_line + stockout,Històric (2021-2025),31.58,26.48
+37,channel + product_line (Històric (2021-2025)),2,channel + product_line,Històric (2021-2025),31.7,26.58
+11,product_line + campaign (Recents (2024-2025)),2,product_line + campaign,Recents (2024-2025),32.01,26.85
+59,channel + product_line + campaign + stockout (Històric (2021-2025)),4,channel + product_line + campaign + stockout,Històric (2021-2025),32.05,26.87
+28,channel + product_line + campaign + stockout (Recents (2024-2025)),4,channel + product_line + campaign + stockout,Recents (2024-2025),32.06,26.89
+12,product_line + stockout (Recents (2024-2025)),2,product_line + stockout,Recents (2024-2025),32.21,27.01
+2,product_line (Recents (2024-2025)),1,product_line,Recents (2024-2025),32.32,27.1
+42,product_line + campaign (Històric (2021-2025)),2,product_line + campaign,Històric (2021-2025),32.58,27.33
+55,product_line + campaign + stockout (Històric (2021-2025)),3,product_line + campaign + stockout,Històric (2021-2025),33.28,27.91
+43,product_line + stockout (Històric (2021-2025)),2,product_line + stockout,Històric (2021-2025),33.32,27.94
+33,product_line (Històric (2021-2025)),1,product_line,Històric (2021-2025),33.37,27.99
+24,product_line + campaign + stockout (Recents (2024-2025)),3,product_line + campaign + stockout,Recents (2024-2025),33.69,28.26
+19,channel + region + campaign (Recents (2024-2025)),3,channel + region + campaign,Recents (2024-2025),37.16,31.17
+20,channel + region + stockout (Recents (2024-2025)),3,channel + region + stockout,Recents (2024-2025),37.57,31.51
+7,channel + region (Recents (2024-2025)),2,channel + region,Recents (2024-2025),37.84,31.74
+50,channel + region + campaign (Històric (2021-2025)),3,channel + region + campaign,Històric (2021-2025),37.85,31.74
+13,region + campaign (Recents (2024-2025)),2,region + campaign,Recents (2024-2025),38.55,32.33
+38,channel + region (Històric (2021-2025)),2,channel + region,Històric (2021-2025),38.62,32.39
+51,channel + region + stockout (Històric (2021-2025)),3,channel + region + stockout,Històric (2021-2025),38.66,32.42
+29,channel + region + campaign + stockout (Recents (2024-2025)),4,channel + region + campaign + stockout,Recents (2024-2025),39.08,32.77
+44,region + campaign (Històric (2021-2025)),2,region + campaign,Històric (2021-2025),39.17,32.85
+60,channel + region + campaign + stockout (Històric (2021-2025)),4,channel + region + campaign + stockout,Històric (2021-2025),39.34,32.99
+3,region (Recents (2024-2025)),1,region,Recents (2024-2025),39.36,33.01
+14,region + stockout (Recents (2024-2025)),2,region + stockout,Recents (2024-2025),39.67,33.27
+25,region + campaign + stockout (Recents (2024-2025)),3,region + campaign + stockout,Recents (2024-2025),39.97,33.52
+56,region + campaign + stockout (Històric (2021-2025)),3,region + campaign + stockout,Històric (2021-2025),40.05,33.59
+34,region (Històric (2021-2025)),1,region,Històric (2021-2025),40.09,33.62
+45,region + stockout (Històric (2021-2025)),2,region + stockout,Històric (2021-2025),40.29,33.79
+8,channel + campaign (Recents (2024-2025)),2,channel + campaign,Recents (2024-2025),40.44,33.92
+9,channel + stockout (Recents (2024-2025)),2,channel + stockout,Recents (2024-2025),40.88,34.28
+1,channel (Recents (2024-2025)),1,channel,Recents (2024-2025),40.91,34.31
+39,channel + campaign (Històric (2021-2025)),2,channel + campaign,Històric (2021-2025),41.03,34.41
+40,channel + stockout (Històric (2021-2025)),2,channel + stockout,Històric (2021-2025),41.26,34.6
+32,channel (Històric (2021-2025)),1,channel,Històric (2021-2025),41.33,34.66
+21,channel + campaign + stockout (Recents (2024-2025)),3,channel + campaign + stockout,Recents (2024-2025),41.41,34.73
+52,channel + campaign + stockout (Històric (2021-2025)),3,channel + campaign + stockout,Històric (2021-2025),41.65,34.93
+5,stockout (Recents (2024-2025)),1,stockout,Recents (2024-2025),42.17,35.37
+4,campaign (Recents (2024-2025)),1,campaign,Recents (2024-2025),42.25,35.44
+35,campaign (Històric (2021-2025)),1,campaign,Històric (2021-2025),42.49,35.63
+36,stockout (Històric (2021-2025)),1,stockout,Històric (2021-2025),42.59,35.72
+46,campaign + stockout (Històric (2021-2025)),2,campaign + stockout,Històric (2021-2025),43.23,36.26
+15,campaign + stockout (Recents (2024-2025)),2,campaign + stockout,Recents (2024-2025),44.0,36.9
