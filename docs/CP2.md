@@ -75,9 +75,51 @@ Aquests són els resultats clau que hem obtingut sobre els 12 mesos de 2025 (216
 
 Fitxers guardats: `data/derived/baseline_resultats.csv` i `data/derived/powerbi_ranking_baselines_complet.csv`.
 
-## 6. Com entenem i interpretem l'error des del punt de vista pràctic
+## 6. On es concentren els errors? Anàlisi per variables individuals (d'1 en 1)
 
-- **Què vol dir un MAE de 14.19?:** El MAE (Mean Absolute Error) és molt fàcil d'entendre: ens diu que de mitjana ens equivoquem per unes 14 bicicletes al mes en cada grup (per exemple, si la predicció diu 80 bicis elèctriques a València per web, el valor real estarà normalment al voltant de 66 o 94). Per a ser un model que no usa Machine Learning avançat sinó mitjanes ben pensades, és una precisió molt bona.
+A partir de la idea que vam provar amb el bucle de combinacions (`itertools.combinations`), per a evitar un llistat inassumible de 31 taules, vam analitzar l'error mitjà (**MAE**) i relatiu (**WAPE**) desglossat **d'1 en 1 per cadascuna de les dimensions del negoci** (`channel`, `product_line`, `region`, `campaign`, `stockout`), comparant el model clàssic de regió (`pred_base_regio`) amb el nostre millor model (`pred_baseline_millor`):
+
+| Dimensió | Categoria | Vendes reals | MAE Model Clàssic | WAPE (%) Clàssic | MAE Nostre Millor Model | WAPE (%) Millor | Millora MAE (%) | On es concentra l'error i per què? |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Canal** | `ecommerce` | 12.710 | 22.34 | 18.99% | 17.04 | 14.48% | **+23.7%** | El canal online és molt més volàtil i sensible a canvis de preus i promocions. |
+| | `store` | 9.710 | 18.22 | 20.27% | 10.75 | 11.96% | **+41.0%** | Les botigues físiques tenen una clientela molt més fidel i predictible. |
+| **Línia de Producte** | `mountain` | 7.298 | 22.63 | 22.32% | 13.92 | 13.73% | **+38.5%** | Concentra molt d'error absolut pel seu volum elevat de vendes. |
+| | `urban` | 10.151 | 21.93 | 15.56% | 15.49 | 10.99% | **+29.4%** | És el producte de major volum total (més de 10.000 bicis). |
+| | `electric` | 4.971 | 16.29 | **23.60%** | **12.29** | 17.79% | **+24.6%** | Té menys unitats venudes però el WAPE més alt (23.6%) pel seu creixement accelerat. |
+| **Regió** | `metro` | 9.059 | 25.11 | 19.96% | 16.38 | 13.02% | **+34.8%** | Les grans ciutats tenen més fluctuacions de demanda. |
+| | `coast` | 7.998 | 20.32 | 18.30% | 15.84 | 14.26% | **+22.0%** | Forta influència del turisme estival. |
+| | `inland` | 5.363 | 15.42 | 20.70% | **9.47** | 12.71% | **+38.6%** | Zona d'interior molt estable: fallem menys de 10 bicis! |
+| **Campanya** | `summer` | 1.624 | **51.29** | **31.58%** | **16.85** | 10.37% | **+67.1%** | El model clàssic rebenta a l'estiu (51 bicis d'error!); el nostre l'aplana per complet. |
+| | `spring` | 1.674 | **40.80** | **31.68%** | **18.07** | 14.03% | **+55.7%** | Pic de primavera; el model clàssic falla molt perquè no sap la campanya. |
+| | `none` | 16.457 | 18.15 | 18.41% | 13.78 | 13.98% | **+24.1%** | Mesos ordinaris sense campanya. |
+| | `christmas` | 1.645 | 13.56 | 13.19% | 9.99 | 9.72% | **+26.3%** | Campanya nadalenca força regular. |
+| **Ruptura d'estoc** | `stockout = 1` | 3.359 | **27.31** | **26.02%** | **12.83** | 12.23% | **+53.0%** | Quan s'acaben les bicis, les vendes es tallen i el model clàssic falla estrepitosament. |
+| | `stockout = 0` | 19.061 | 19.06 | 18.40% | 14.08 | 13.59% | **+26.1%** | Funcionament normal amb estoc suficient. |
+
+## 7. Quin mes o quin any altera les dades? Càlcul de MAE i WAPE per Mesos i per Anys
+
+Vam fer un estudi temporal específic per esbrinar si hi ha mesos o anys concrets que desvien o alteren les dades, i com podem aprofitar aquest descobriment per a millorar les nostres prediccions:
+
+### A) Anàlisi per Mesos (Gener a Desembre de 2025)
+
+- **Mesos que alteren les dades cap amunt:** **Juliol (MAE 38.06)** i **Abril (MAE 33.89)** en el model regional. Juliol és el mes amb més vendes de tot l'any (2.432 bicis) i Abril és l'inici del bon temps (2.339 bicis). Com que una mitjana anual plana prediu unes 100 bicis per sèrie, en aquests mesos es queda curta per més de 30-38 bicis en cada botiga!
+- **Mesos que alteren les dades cap avall:** **Gener (1.414 bicis)** i **Febrer (1.467 bicis)**, on les vendes cauen gairebé a la meitat respecte a l'estiu.
+- **Com millorem les prediccions?:** En incorporar el **mes del calendari (`month`)** al nostre model de 5 variables, l'error de Juliol cau de 38.06 a **17.06**, i el d'Abril cau de 33.89 a **18.94**, reduint el MAE global de 20.28 a **14.62**!
+
+### B) Anàlisi per Anys (2021 a 2025)
+
+- **L'any que més altera les dades és el 2021:**
+  - En 2021, les vendes totals van ser de només **19.930 unitats** (mitjana de 92.27 bicis/mes) i va registrar **50 ruptures d'estoc**. Era l'any de llançament/post-pandèmia amb problemes de transport i subministrament.
+  - En 2022 van créixer un **+4.13%** (20.753), en 2023 un altre **+4.03%** (21.589), en 2024 van fer un petit estancament (-0.32%, 21.520) i en 2025 van tornar a créixer un **+4.18%** (22.420).
+- **Com altera l'any 2021 la mitjana d'entrenament?:**
+  - Si entrenem amb tots els 4 anys (`2021-2024`), l'any 2021 **arrossega la mitjana cap avall**, donant un MAE en 2025 de **20.28**.
+  - Si entrenem **sense el 2021** (`2022-2024`), el MAE millora directament a **19.92**.
+  - Si entrenem només amb els **anys recents** (`2023-2024`), el MAE millora encara més a **19.65**.
+  - I si apliquem el **factor de tendència anual de producte** (+4.7% en elèctriques) i el límit físic d'estoc (`min(pred, stock_units)`), aconseguim el nostre millor rècord: **14.19 de MAE** (WAPE **13.68%**).
+
+## 8. Com entenem i interpretem l'error des del punt de vista pràctic
+
+- **Què vol dir un MAE de 14.19?:** El MAE (Mean Absolute Error) ens diu que de mitjana ens equivoquem per unes 14 bicicletes al mes en cada grup (per exemple, si la predicció diu 80 bicis elèctriques a València per web, el valor real estarà normalment al voltant de 66 o 94). Per a ser un model que no usa Machine Learning avançat sinó mitjanes i lògica de negoci, és una precisió molt bona.
 - **Què vol dir un WAPE de 13.68%?:** És el percentatge d'error sobre totes les bicicletes venudes per l'empresa en 2025. Un 13.7% d'error significa que encertem més del 86% de tot el volum de vendes de l'any.
 - **La millora del límit d'estoc (*stock capping*):** Vam aplicar una regla molt simple de sentit comú de programador: mai podem vendre més bicis de les que tenim a la botiga (`min(pred, stock_units)`). Només afegint eixa restricció lògica, el nostre error mitjà va baixar més d'1 bicicleta (de 15.64 a 14.62 de MAE).
 - **La tendència de creixement:** Vam comprovar que les bicicletes elèctriques creixien a un ritme del +4.7% cada any. En aplicar aquest creixement al càlcul de train, el model va millorar fins a **14.19 de MAE**.
