@@ -1,0 +1,20 @@
+variable,disponible_abans,us,motiu
+month,si,admesa,calendari i estacionalitat
+channel,si,admesa,segment comercial
+product_line,si,admesa,segment comercial
+region,si,admesa,segment comercial
+stock_units,si,admesa,estoc inicial disponible
+marketing_budget,si,admesa,pressupost aprovat
+planned_discount,si,admesa,descompte programat
+list_price,si,admesa,preu de tarifa
+campaign,si,admesa,pla de campanyes
+days_in_month,si,admesa,dies del mes
+lag_1,si,admesa,venda mes anterior observat
+lag_12,si,admesa,venda mateix mes any anterior
+marketing_spend,no,exclosa,només es coneix a tancament
+avg_discount,no,exclosa,només es coneix a tancament
+website_sessions,no,exclosa,trànsit observat durant el mes
+revenue,no,exclosa,facturació contemporània a tancament
+closing_stock_units,no,exclosa,estoc restant després de vendes
+stockout,no,exclosa,esdeveniment a tancament
+sales_units,-,objectiu,variable a predir

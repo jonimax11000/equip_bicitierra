@@ -1,0 +1,125 @@
+id_model,franja_entrenament,variables,num_variables,mae_estandar,wape_estandar_pct,mae_cap_estoc,wape_cap_estoc_pct
+31,2021-2024 (4 anys),channel + product_line + region + campaign + month_solt,5,15.64,15.07,14.64,14.11
+62,2022-2024 (3 anys),channel + product_line + region + campaign + month_solt,5,15.92,15.34,14.65,14.11
+58,2022-2024 (3 anys),channel + product_line + region + month_solt,4,16.12,15.53,15.02,14.47
+93,2023-2024 (2 anys),channel + product_line + region + campaign + month_solt,5,16.81,16.19,15.38,14.82
+27,2021-2024 (4 anys),channel + product_line + region + month_solt,4,16.43,15.83,15.49,14.92
+89,2023-2024 (2 anys),channel + product_line + region + month_solt,4,17.23,16.6,15.88,15.29
+61,2022-2024 (3 anys),product_line + region + campaign + month_solt,4,17.62,16.98,16.32,15.73
+92,2023-2024 (2 anys),product_line + region + campaign + month_solt,4,18.06,17.4,16.47,15.87
+88,2023-2024 (2 anys),channel + product_line + region + campaign,4,17.82,17.16,16.63,16.02
+54,2022-2024 (3 anys),product_line + region + month_solt,3,18.04,17.38,16.72,16.11
+30,2021-2024 (4 anys),product_line + region + campaign + month_solt,4,17.82,17.16,16.75,16.14
+57,2022-2024 (3 anys),channel + product_line + region + campaign,4,17.9,17.24,16.75,16.14
+123,2024 (1 any),product_line + region + campaign + month_solt,4,18.72,18.04,16.78,16.17
+119,2024 (1 any),channel + product_line + region + campaign,4,18.11,17.45,16.92,16.3
+85,2023-2024 (2 anys),product_line + region + month_solt,3,18.36,17.69,16.99,16.37
+26,2021-2024 (4 anys),channel + product_line + region + campaign,4,17.9,17.25,17.04,16.41
+124,2024 (1 any),channel + product_line + region + campaign + month_solt,5,18.55,17.87,17.11,16.48
+23,2021-2024 (4 anys),product_line + region + month_solt,3,18.37,17.69,17.24,16.61
+120,2024 (1 any),channel + product_line + region + month_solt,4,18.94,18.25,17.4,16.77
+116,2024 (1 any),product_line + region + month_solt,3,19.45,18.74,17.79,17.14
+84,2023-2024 (2 anys),product_line + region + campaign,3,19.84,19.11,18.22,17.55
+115,2024 (1 any),product_line + region + campaign,3,20.08,19.34,18.23,17.57
+109,2024 (1 any),channel + product_line + region,3,19.67,18.95,18.44,17.77
+78,2023-2024 (2 anys),channel + product_line + region,3,19.65,18.93,18.47,17.8
+53,2022-2024 (3 anys),product_line + region + campaign,3,19.87,19.15,18.51,17.83
+47,2022-2024 (3 anys),channel + product_line + region,3,19.92,19.19,18.75,18.06
+22,2021-2024 (4 anys),product_line + region + campaign,3,20.1,19.36,18.94,18.25
+16,2021-2024 (4 anys),channel + product_line + region,3,20.28,19.54,19.2,18.5
+90,2023-2024 (2 anys),channel + product_line + campaign + month_solt,4,22.94,22.1,19.73,19.01
+103,2024 (1 any),product_line + region,2,21.98,21.18,19.89,19.16
+72,2023-2024 (2 anys),product_line + region,2,21.99,21.18,19.91,19.18
+80,2023-2024 (2 anys),channel + product_line + month_solt,3,23.19,22.34,20.25,19.51
+41,2022-2024 (3 anys),product_line + region,2,22.16,21.35,20.3,19.56
+59,2022-2024 (3 anys),channel + product_line + campaign + month_solt,4,23.25,22.4,20.41,19.67
+49,2022-2024 (3 anys),channel + product_line + month_solt,3,23.28,22.43,20.48,19.73
+111,2024 (1 any),channel + product_line + month_solt,3,23.6,22.74,20.61,19.85
+121,2024 (1 any),channel + product_line + campaign + month_solt,4,23.61,22.75,20.83,20.07
+10,2021-2024 (4 anys),product_line + region,2,22.54,21.71,20.9,20.13
+28,2021-2024 (4 anys),channel + product_line + campaign + month_solt,4,23.45,22.59,21.06,20.29
+79,2023-2024 (2 anys),channel + product_line + campaign,3,24.55,23.65,21.13,20.36
+18,2021-2024 (4 anys),channel + product_line + month_solt,3,23.73,22.86,21.2,20.43
+86,2023-2024 (2 anys),product_line + campaign + month_solt,3,24.82,23.91,21.31,20.53
+55,2022-2024 (3 anys),product_line + campaign + month_solt,3,24.54,23.64,21.46,20.68
+48,2022-2024 (3 anys),channel + product_line + campaign,3,24.54,23.65,21.48,20.7
+99,2024 (1 any),channel + product_line,2,25.7,24.76,21.86,21.06
+74,2023-2024 (2 anys),product_line + month_solt,2,25.22,24.3,21.86,21.06
+110,2024 (1 any),channel + product_line + campaign,3,25.01,24.09,21.9,21.1
+68,2023-2024 (2 anys),channel + product_line,2,25.8,24.86,21.97,21.17
+24,2021-2024 (4 anys),product_line + campaign + month_solt,3,24.71,23.81,22.02,21.21
+43,2022-2024 (3 anys),product_line + month_solt,2,25.14,24.22,22.02,21.21
+17,2021-2024 (4 anys),channel + product_line + campaign,3,24.79,23.88,22.13,21.32
+117,2024 (1 any),product_line + campaign + month_solt,3,25.79,24.85,22.21,21.39
+105,2024 (1 any),product_line + month_solt,2,25.64,24.7,22.24,21.43
+73,2023-2024 (2 anys),product_line + campaign,2,26.18,25.22,22.38,21.56
+104,2024 (1 any),product_line + campaign,2,26.23,25.27,22.39,21.57
+37,2022-2024 (3 anys),channel + product_line,2,25.98,25.03,22.4,21.58
+12,2021-2024 (4 anys),product_line + month_solt,2,25.4,24.47,22.57,21.75
+42,2022-2024 (3 anys),product_line + campaign,2,26.22,25.26,22.85,22.01
+6,2021-2024 (4 anys),channel + product_line,2,26.23,25.27,22.96,22.12
+95,2024 (1 any),product_line,1,27.67,26.65,23.33,22.48
+64,2023-2024 (2 anys),product_line,1,27.78,26.77,23.41,22.55
+11,2021-2024 (4 anys),product_line + campaign,2,26.6,25.63,23.58,22.72
+33,2022-2024 (3 anys),product_line,1,27.86,26.84,23.78,22.91
+91,2023-2024 (2 anys),channel + region + campaign + month_solt,4,29.17,28.1,23.81,22.94
+122,2024 (1 any),channel + region + campaign + month_solt,4,30.41,29.3,24.01,23.13
+82,2023-2024 (2 anys),channel + region + month_solt,3,29.32,28.25,24.09,23.21
+2,2021-2024 (4 anys),product_line,1,28.08,27.05,24.35,23.46
+113,2024 (1 any),channel + region + month_solt,3,30.06,28.97,24.47,23.57
+76,2023-2024 (2 anys),region + month_solt,2,30.36,29.25,24.47,23.57
+87,2023-2024 (2 anys),region + campaign + month_solt,3,30.76,29.63,24.59,23.69
+45,2022-2024 (3 anys),region + month_solt,2,30.09,28.99,24.6,23.7
+118,2024 (1 any),region + campaign + month_solt,3,30.75,29.63,24.6,23.7
+51,2022-2024 (3 anys),channel + region + month_solt,3,29.33,28.25,24.61,23.71
+56,2022-2024 (3 anys),region + campaign + month_solt,3,29.99,28.9,24.64,23.73
+107,2024 (1 any),region + month_solt,2,30.81,29.68,24.74,23.83
+25,2021-2024 (4 anys),region + campaign + month_solt,3,30.05,28.95,24.85,23.94
+14,2021-2024 (4 anys),region + month_solt,2,29.98,28.89,24.88,23.97
+60,2022-2024 (3 anys),channel + region + campaign + month_solt,4,29.5,28.42,24.93,24.02
+20,2021-2024 (4 anys),channel + region + month_solt,3,29.31,28.24,24.96,24.05
+81,2023-2024 (2 anys),channel + region + campaign,3,30.64,29.52,25.08,24.16
+112,2024 (1 any),channel + region + campaign,3,31.55,30.4,25.18,24.26
+29,2021-2024 (4 anys),channel + region + campaign + month_solt,4,29.42,28.35,25.19,24.27
+106,2024 (1 any),region + campaign,2,32.02,30.85,25.58,24.65
+75,2023-2024 (2 anys),region + campaign,2,31.95,30.78,25.59,24.65
+50,2022-2024 (3 anys),channel + region + campaign,3,30.7,29.58,25.64,24.71
+19,2021-2024 (4 anys),channel + region + campaign,3,30.67,29.55,25.93,24.98
+44,2022-2024 (3 anys),region + campaign,2,31.85,30.69,25.99,25.04
+69,2023-2024 (2 anys),channel + region,2,31.69,30.53,26.05,25.09
+71,2023-2024 (2 anys),channel + month_solt,2,33.42,32.2,26.05,25.1
+102,2024 (1 any),channel + month_solt,2,33.6,32.37,26.07,25.11
+100,2024 (1 any),channel + region,2,31.66,30.51,26.1,25.15
+83,2023-2024 (2 anys),channel + campaign + month_solt,3,33.47,32.24,26.29,25.32
+38,2022-2024 (3 anys),channel + region,2,31.68,30.52,26.3,25.34
+40,2022-2024 (3 anys),channel + month_solt,2,33.37,32.15,26.31,25.35
+65,2023-2024 (2 anys),region,1,33.11,31.9,26.34,25.37
+13,2021-2024 (4 anys),region + campaign,2,31.88,30.71,26.34,25.38
+96,2024 (1 any),region,1,33.11,31.9,26.39,25.42
+77,2023-2024 (2 anys),campaign + month_solt,2,34.09,32.84,26.58,25.61
+34,2022-2024 (3 anys),region,1,33.03,31.83,26.65,25.67
+114,2024 (1 any),channel + campaign + month_solt,3,33.58,32.35,26.69,25.71
+9,2021-2024 (4 anys),channel + month_solt,2,33.35,32.13,26.69,25.71
+46,2022-2024 (3 anys),campaign + month_solt,2,33.84,32.6,26.69,25.71
+67,2023-2024 (2 anys),month_solt,1,34.69,33.42,26.71,25.73
+7,2021-2024 (4 anys),channel + region,2,31.75,30.59,26.74,25.76
+52,2022-2024 (3 anys),channel + campaign + month_solt,3,33.78,32.54,26.8,25.82
+36,2022-2024 (3 anys),month_solt,1,34.49,33.23,26.9,25.91
+98,2024 (1 any),month_solt,1,35.06,33.78,26.96,25.97
+3,2021-2024 (4 anys),region,1,33.0,31.79,27.1,26.1
+21,2021-2024 (4 anys),channel + campaign + month_solt,3,33.62,32.39,27.11,26.12
+15,2021-2024 (4 anys),campaign + month_solt,2,34.08,32.83,27.26,26.27
+101,2024 (1 any),channel + campaign,2,34.62,33.36,27.28,26.28
+5,2021-2024 (4 anys),month_solt,1,34.45,33.19,27.3,26.3
+70,2023-2024 (2 anys),channel + campaign,2,34.66,33.39,27.32,26.32
+108,2024 (1 any),campaign + month_solt,2,35.14,33.85,27.58,26.57
+39,2022-2024 (3 anys),channel + campaign,2,34.78,33.5,27.7,26.69
+63,2023-2024 (2 anys),channel,1,35.97,34.66,27.9,26.88
+94,2024 (1 any),channel,1,35.95,34.63,27.94,26.92
+66,2023-2024 (2 anys),campaign,1,35.98,34.66,28.07,27.04
+97,2024 (1 any),campaign,1,35.93,34.62,28.1,27.07
+8,2021-2024 (4 anys),channel + campaign,2,34.84,33.56,28.19,27.16
+32,2022-2024 (3 anys),channel,1,35.98,34.66,28.28,27.24
+35,2022-2024 (3 anys),campaign,1,35.97,34.65,28.42,27.38
+1,2021-2024 (4 anys),channel,1,36.0,34.68,28.76,27.71
+4,2021-2024 (4 anys),campaign,1,35.97,34.66,28.89,27.83

@@ -1,0 +1,6 @@
+referencia,definicio,mae_unitats,wape_pct,n
+Mitjana simple (channel + product),Mitjana històrica train (2021-2024),26.23,25.27,216
+Mitjana regional (channel + product + region),Mitjana històrica regional train (2021-2024),20.28,19.54,216
+Mateix mes any anterior (lag_12),Venda del mateix mes de 2024,18.94,18.25,216
+Millor baseline combinat (5 vars + cap estoc),channel + product + region + campaign + month (amb cap estoc),14.62,14.09,216
+Baseline millorat amb tendència de producte,5 vars + factor creixement anual + cap estoc,14.19,13.68,216

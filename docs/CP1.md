@@ -1,30 +1,31 @@
+# CP1 · Setmana 1 — Fitxa de tancament de l'equip
 
-# CP1 · Setmana 1 — Fitxa de tancament
-
-- **Equip:** …
-- **Data:** …
-- **Objectiu de la setmana:** formular una pregunta de negoci concreta i
-  comprovar què permeten respondre les dades.
+- **Alumnes:** Jonathan David Signes Falcó & Manuel Padilla Pi
+- **Curs:** Especialització en IA i Big Data (Curs 2026-2027)
+- **Objectiu d'aquesta setmana:** Plantejar les preguntes de negoci que volem resoldre, explorar com estan estructurades les dades de BiciTierra, detectar errades o valors buits (nuls), i vore clar què podem i què no podem respondre sense fer trampes amb les dades de 2026.
 
 ## Taula CP1
 
-| Apartat                                            | Resposta de l'equip | Evidència |
-| -------------------------------------------------- | ------------------- | ---------- |
-| Pregunta principal i decisió de negoci            | …                  | …         |
-| Pregunta secundària                               | …                  | …         |
-| Variable objectiu i unitat d'observació           | …                  | …         |
-| Predictors inicials i moment en què es coneixen   | …                  | …         |
-| Problemes de qualitat detectats i exemples         | …                  | …         |
-| Baseline, model alternatiu i mètrica que proposem | …                  | …         |
-| Variables i tècnica inicial de segmentació       | …                  | …         |
-| Hipòtesi 1 i hipòtesi 2                          | …                  | …         |
+| Apartat | La nostra resposta | Evidència |
+| :--- | :--- | :--- |
+| **Pregunta principal i decisió de negoci** | **Pregunta:** Podem predir quantes bicicletes (`sales_units`) anem a vendre cada mes segons el canal (botiga o web), el tipus de bici i la regió, amb prou seguretat per fer les comandes als proveïdors a temps?<br>**Decisió:** Decidir quantes unitats demanar al magatzem abans que comence el mes per a no quedar-nos sense estoc (*stockout*) ni tindre la tenda plena de bicis que no es venen (sobreestoc). | `notebooks/01_EDA_equipo.ipynb` (apartat 1 i 7) |
+| **Pregunta secundària** | **Pregunta:** Com canvia la venda segons l'època de l'any i el canal (es venen més bicis a l'estiu? es ven el mateix per web que a botiga física per a cada tipus de bici: elèctrica, muntanya o urbana)?<br>**Decisió:** Moure el pressupost de màrqueting i les promocions als mesos i canals on la gent compra més bicicletes. | `evidencies/s1_estacionalitat_producte.png`<br>`evidencies/s1_vendes_canal_temps.png` |
+| **Variable objectiu i unitat d'observació** | **Variable que volem predir:** `sales_units` (unitats venudes en el mes. Tenim en compte que mai podem vendre més de l'estoc que tenim disponible a inici de mes).<br>**Com estan agrupades les dades:** Cada fila és un mes concret per a una combinació de canal, producte i regió `(channel, product_line, region, month)`. Són 18 combinacions fixes (2 canals × 3 productes × 3 regions) al llarg de 66 mesos (1.188 files en total, sense cap duplicat de clau). | `notebooks/01_EDA_equipo.ipynb` (apartat 1) |
+| **Predictors inicials i quan es coneixen** | **Admesos (ja els sabem abans que comence el mes):** `month`, `channel`, `product_line`, `region`, `stock_units`, `marketing_budget`, `planned_discount`, `list_price`, `campaign`, `days_in_month`, `lag_1`, `lag_12`.<br>**Exclosos pel mateix mes (només se saben a mes vençut):** `revenue`, `website_sessions`, `marketing_spend`, `avg_discount`, `closing_stock_units`, `stockout`.<br>**Per què no usem revenue?:** `revenue` és el que hem facturat al final del mes ($sales\_units \times preu$). Si l'usàrem per a predir vendes, estaríem usant la resposta per endevinar la pregunta. Això és fuga de dades (*data leakage*) i a la realitat no funcionaria perquè a principi de mes encara no sabem quant facturarem. | `notebooks/01_EDA_equipo.ipynb` (apartats 3 i 7)<br>`docs/decisions.md` (D2 i D3) |
+| **Problemes de qualitat detectats** | 1. **Nuls a `sales_history.csv`:** Hi ha valors buits a `avg_discount` (24), `marketing_spend` (18), `website_sessions` (18), `marketing_budget` (12) i `planned_discount` (12). `null ≠ 0`: no podem posar un 0 a les braves, perquè que no hi haja dada de descompte no vol dir que el descompte siga del 0%.<br>2. **Ruptures mal etiquetades:** Vam trobar 15 files on `closing_stock_units == 0` però la columna `stockout` valia 0. Si t'has quedat amb 0 bicis al magatzem, és obvi que hi ha hagut ruptura d'estoc.<br>3. **Visites web a botiga física:** Vam vore que a les files de canal físic hi ha dades a `website_sessions` (ho interpretem com a clients que miren la web abans d'anar a comprar a la tenda).<br>4. **Nuls a `customers.csv` resolts:** Vam descobrir que `annual_spend` (30 nuls) és exactament el resultat de multiplicar `avg_order_value * orders_last_12m`. Amb aquesta fórmula matemàtica vam poder recuperar el 100% dels nuls sense inventar dades! També hi ha nuls a `age` (20) i `days_since_last_order` (20). | `notebooks/01_EDA_equipo.ipynb` (apartat 2) |
+| **Models baseline i mètriques que proposem** | **Baselines (models senzills de referència):** 1. La mitjana històrica de cada grup (feta només amb dades d'entrenament). 2. El que vam vendre el mateix mes de l'any passat (`lag_12`).<br>**Model per a més endavant:** Regressió lineal regularitzada (Ridge).<br>**Mètriques:** MAE (quantes bicis fallem de mitjana) i WAPE (% d'error sobre totes les vendes totals). | `docs/decisions.md` (D5) |
+| **Com segmentarem els clients a la Setmana 4** | **Taula:** `customers.csv` (com ens va dir el professor, és una taula a part que no es pot creuar fila a fila amb les vendes).<br>**Variables que usarem (estil RFM):** `annual_spend`, `orders_last_12m`, `days_since_last_order`, `returns_ratio`. Traiem l'ID i la data fixa.<br>**Algorisme:** Farem grups amb K-Means, escalant abans les dades perquè la despesa (en euros) no menge a les altres variables. | `notebooks/01_EDA_equipo.ipynb` (apartat 6) |
+| **Les nostres 2 hipòtesis de treball** | **Hipòtesi 1 (Estacionalitat):** Les bicis de muntanya i de ciutat es venen molt més a la primavera i l'estiu (de març a juliol) i cauen a l'hivern, mentre que les elèctriques tenen una venda més estable durant tot l'any i van creixent.<br>**Hipòtesi 2 (Topall per estoc):** Quan hi ha campanyes fortes o mesos d'estiu, no venem més perquè s'acaba l'estoc de la botiga (`stockout == 1`). La demanda real és més alta que el que queda registrat com a vendes. | `evidencies/s1_estacionalitat_producte.png`<br>`evidencies/s1_ruptures_estoc.png`<br>`notebooks/01_EDA_equipo.ipynb` (apartats 4 i 5) |
 
-## Què encara no podem concloure
+## Què encara NO podem saber aquesta setmana
 
-- …
-- …
+1. **Si gastar més en màrqueting fa vendre més per si sol:** Encara que veiem que les vendes i el pressupost pugen alhora, no podem assegurar al 100% que siguen els anuncis els que provoquen la venda (pot ser que la gent compre perquè és estiu i ja està).
+2. **Quin model és el millor:** Fins que a la Setmana 2 i 3 no provem i mesurem l'error (MAE i WAPE) sobre l'any 2025, no sabrem si un model d'aprenentatge automàtic guanya a la regla senzilla de mirar l'any passat (`lag_12`).
+3. **Què compra cada client concret:** La taula de clients és una foto estàtica a data 30/06/2026. No tenim cap camp o ID per a saber quina bici o quina comanda de la taula de vendes pertany a quin client.
 
-## Adjunts
+## Fitxers i evidències adjuntes
 
-- `notebooks/01_EDA_equipo.ipynb`
-- `evidencies/s1_*`
+- Notebook complet: `notebooks/01_EDA_equipo.ipynb`
+- Gràfica d'estacionalitat per producte: `evidencies/s1_estacionalitat_producte.png`
+- Gràfica de vendes per canal en el temps: `evidencies/s1_vendes_canal_temps.png`
+- Gràfica de ruptures d'estoc: `evidencies/s1_ruptures_estoc.png`
