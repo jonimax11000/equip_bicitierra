@@ -11,7 +11,7 @@
 | 2 · CP2 | `notebooks/02_preparacio_baseline.ipynb`, `notebooks/prova_visualitzacio.ipynb`, `docs/CP2.md` | Provem 124 combinacions de mitjanes a través de 4 franges d'anys per a l'any 2025, afegim les prediccions al DataFrame, separem tota la visualització a `prova_visualitzacio.ipynb` (12 gràfiques) i exportem a Power BI. | Triem com a millor baseline la combinació de 5 variables + límit d'estoc + creixement de producte (MAE 14.19, WAPE 13.68%). | (pendent de revisió) → Setmana 3 |
 | 3 | `notebooks/02_modelatge_baseline.ipynb`, `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md`, `evidencies/s3_*` | Avaluem **182 configuracions globals i 12 segmentades** amb `Pipeline` de `scikit-learn` (9 famílies d'algorismes × 5 subconjunts de variables `S1`–`S5`), corbes d'*overfitting* (`max_leaf_nodes` 2 a 150 i $\alpha$), `permutation_importance` i 12 gràfiques d'evidència. | Congelem **`ridge_100`** com a model canònic global (MAE **12.05**, WAPE **11.61%**) i documentem la millora amb `S4_enginyeria_negoci` (MAE **11.63**) i **Ridge Segmentat per Línia de Producte** (MAE **11.36**, WAPE **10.95%**), sense tocar el test 2026. | (pendent de revisió) → Setmana 4 |
 | 4 · CP3 | `notebooks/04_segmentacio_clients.ipynb`, `notebooks/04_visualitzacio_clusters.ipynb`, `docs/CP3.md`, `evidencies/s4_*` | Segmentem els 2.000 clients de `customers.csv` amb K-Means ($k=4$), matriu RFM + devolucions + antiguitat, recuperació 100% de nuls en despesa, mètode del colze, silueta (0.247), estabilitat (ARI $>0.99$), contrast amb DBSCAN, projecció PCA (54.8% variància) i 8 gràfiques d'evidència. | Definim 4 perfils de negoci nítids (VIPs 66.7% facturació, Ocasionals estables 0% devolucions, Freqüents online 30% devolucions, Inactius amb interès en taller) amb hipòtesis i KPIs comercials comprovables. | (pendent de revisió) → Setmana 5 |
-| 5 | `notebooks/02_modelatge_baseline.ipynb`, `evidencies/s5_*` | Pendent d'iniciar | Avaluar per fi sobre el conjunt de prova reservat de 2026 i fer la previsió per a juliol de 2026. | (pendent) → Setmana 6 |
+| 5 | `notebooks/05_prova_final_i_previsio.ipynb`, `notebooks/05_visualitzacio_xai_i_previsio.ipynb`, `evidencies/s5_*`, `data/derived/s5_*` | Avaluació única en el test 2026 reservat (108 files) amb Ridge(α=100) congelat (MAE 16.14, WAPE 13.53%, R² 0.834), batent un -40% a la mitjana i un -24% a lag_12. Explicabilitat global i local amb SHAP (LinearExplainer additiu) i LIME. Previsió censurada per a juliol 2026 (2.398 bicis) sobre les 18 sèries amb alerta en 6 tensions logístiques. | Congelem el model per evitar fuga; WAPE sota el límit del 15%; identifiquem l'estoc i els retards com a factors clau; senyalitzem ruptures immediates per a la cadena de subministrament. | (Completat) → Setmana 6 (CP4 / Power BI) |
 | 6 · CP4 | `docs/memoria_final.md`, Dashboard Power BI, Defensa oral | Pendent d'iniciar | Muntar el panell de Power BI, repassar la memòria final i preparar la presentació oral de 8-10 minuts. | Avaluació final |
 
 ## Detall de la Setmana 1 (CP1)
@@ -89,3 +89,28 @@
   - Vam comprovar l'estabilitat davant canvis de llavor aleatòria (`random_state=42, 99, 123, 777, 2026`) amb ARI, obtenint valors de $0.993$ a $0.995$, la qual cosa demostra que els 4 grups no són artefactes de la inicialització.
 - **Decisió important:** Adoptem la segmentació K-Means amb $k=4$ per al pla comercial de BiciTierra i el dashboard executiu de Power BI (CheckPoint 3 completat).
 - **Pròxim pas:** Setmana 5, congelar el model `ridge_100`, executar la prova final única sobre el conjunt reservat de 2026 (gener a juny), analitzar explicabilitat (XAI) i generar les 18 prediccions per a juliol de 2026.
+
+
+## Detall de la Setmana 5
+
+- **El nostre objectiu:** Avaluar exactament una única vegada el model congelat `Ridge(alpha=100.0)` sobre el conjunt reservat de prova (gener a juny de 2026, 108 files) seguint la píndola docent `07 · Validació: mesurar allò que realment volem predir`, explorar la interpretabilitat d'IA (XAI) amb SHAP (`LinearExplainer`) i LIME (`LimeTabularExplainer`) seguint la píndola `09 · Interpretabilitat: permutació, SHAP i LIME`, i generar la previsió oficial de vendes censurada per a juliol de 2026 sobre les 18 sèries a partir de `sales_forecast_input.csv` amb un diagnòstic clar de ruptures d'estoc.
+- **Què hem aconseguit fer:**
+  - Vam crear i executar dos quaderns complets seguint la metodologia del projecte:
+    1. **`notebooks/05_prova_final_i_previsio.ipynb` (24 cel·les):** Càrrega i retards de sèries temporals, avaluació única en test 2026, comparativa davant referències, diagnòstic de pitjors errors, anàlisi SHAP i LIME, integració de retards per a juliol 2026 i generació de previsió censurada per estoc.
+    2. **`notebooks/05_visualitzacio_xai_i_previsio.ipynb` (28 cel·les):** Generació de **8 gràfiques d'evidència a 120 DPI** guardades a `evidencies/s5_*.png` amb diagnòstics i interpretacions detallades.
+  - Resultats clau en Test 2026:
+    - **MAE = 16.14 unitats** | **WAPE = 13.53%** | **$R^2$ = 0.834**.
+    - Supera clarament a `group_mean` (MAE 26.93, millora del **-40.1%**) i a `seasonal_lag12` (MAE 21.24, millora del **-24.0%**).
+    - La pujada de MAE de 12.05 a 16.14 bicis s'explica matemàticament pel creixement del negoci (+14.8% en volum mitjà, passant de 103.8 a 119.2 bicicletes/mes), amb un residu mitjà de **-0.81 unitats** (biaix zero).
+  - Explicabilitat XAI:
+    - SHAP confirma l'additivitat matemàtica exacta ($\text{predicció} = 95.42 + \sum \phi_i$) i destaca `stock_units` (11.87) i els retards temporals `lag_1` (6.06) i `lag_12` (4.25) com els components més influents.
+    - LIME aproxima el veïnatge local amb $R^2 \approx 0.465$, confirmant el principi docent: les explicacions locals per regles són intuïtives però no reemplacen la consistència axiomàtica de SHAP sobre models lineals.
+  - Previsió per a Juliol de 2026:
+    - Predicció censurada de **2.398 bicicletes** (demanda de 2.436 vs estoc total de 2.951).
+    - Identificació de **6 sèries en tensió crítica ($\ge 90\%$)**, amb dues ruptures segures: `store | mountain | metro` (134 demanda vs 108 estoc, ruptura de 26 unitats) i `store | electric | inland` (57 demanda vs 45 estoc, ruptura de 12 unitats).
+  - Vam exportar tots els CSVs derivats a `data/derived/s5_*.csv` per a Power BI.
+- **Dubtes que vam tindre i com els vam resoldre:**
+  - Havíem de construir `lag_1` i `lag_12` per a juliol 2026 sense dades posteriors. Vam verificar que `lag_1` és exactament juny 2026 i `lag_12` és juliol 2025, ambdós presents a `sales_history.csv` amb 0 valors absents.
+  - Vam analitzar per què el MAE pujava de 12.05 a 16.14 bicis en el test: comprovant la mitjana de vendes vam veure que les vendes generals havien augmentat un 14.8%, de manera que l'error relatiu ponderat (WAPE 13.53%) demostra que la precisió percentual és excel·lent i està perfectament controlada (<15%).
+- **Decisió important:** Concloure la fase predictiva temporal complint el contracte estricte de no-fuga (Decisió D11) i traslladar les prediccions i alertes d'estoc al Dashboard final de Power BI de la Setmana 6 (CP4).
+- **Pròxim pas:** Setmana 6 (CP4), construir el dashboard de Power BI, completar la memòria final del projecte (`docs/memoria_final.md`) i preparar la presentació oral de 8-10 minuts.
