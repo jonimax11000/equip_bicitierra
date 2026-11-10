@@ -110,3 +110,20 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
   4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** Igual que en l'exercici de classe dels vins (blanc vs negre), entrenar un `Pipeline` `Ridge(alpha=10)` independent per a cada tipus de bicicleta baixa el MAE global a **11.36 bicicletes (WAPE 10.95%, $R^2 = 0.885$)**.
 - **Què hem decidit:** Mantenir **`ridge_100`** com a model global canònic del flux principal (per consistència amb la plantilla de la Setmana 5) i presentar l'arquitectura **`Ridge Segmentat per Producte` (MAE 11.36)** i el subconjunt **`S4_enginyeria_negoci` (MAE 11.63)** com a troballes avançades de l'equip en la memòria i el dashboard.
 - **On es pot vore?:** A `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md` i les 12 gràfiques `evidencies/s3_grafic1_*.png` a `s3_grafic12_*.png`.
+
+---
+
+## D10 · Segmentació de Clients amb K-Means ($k=4$), Variables RFM i 4 Perfils Accionables (Setmana 4 · CP3)
+
+- **Situació:** A la Setmana 4 havíem d'analitzar el comportament dels 2.000 clients de BiciTierra Market (`customers.csv`) mitjançant aprenentatge no supervisat, seguint les pautes de la píldora oficial de clustering.
+- **Què hem decidit:**
+  1. **Tractament de dades i geometria:** Recuperar el 100% dels 30 nuls d'`annual_spend` mitjançant la fórmula exacta $avg\_order\_value \times orders\_last\_12m$, imputar la mediana en `age` i `days_since_last_order`, i excloure taxativament de la distància `customer_id` (identificador sense sentit geomètric) i `snapshot_date` (data constant).
+  2. **Prevenció de redundàncies:** Triar com a variables de l'espai vectorial **`days_since_last_order`** (Recència), **`orders_last_12m`** (Freqüència), **`annual_spend`** (Monetari), **`returns_ratio`** (Taxa de devolucions) i **`tenure_months`** (Antiguitat), estandarditzades amb `StandardScaler` per evitar que els euros dominaren la distància. Descartar `avg_order_value` de la geometria per no duplicar el pes del valor econòmic.
+  3. **Elecció de $k = 4$:** Després d'avaluar $k \in [2, 7]$, triem $k=4$ perquè suposa el punt d'inflexió clau del mètode del colze (-30.1% d'inèrcia respecte a $k=2$), manté una silueta de 0.247 i separa 4 grups nítids i d'alta utilitat comercial, davant de $k=3$ (que barrejava els compradors d'alta devolució amb els normals).
+  4. **Estabilitat i explicabilitat:** Comprovar que la partició és ultra-estable davant diferents llavors aleatòries (ARI $= 0.993 - 0.995$), que els dos primers components de PCA expliquen el 54.8% de la variància i verificar amb DBSCAN la detecció de casos atípics com a soroll.
+  5. **4 Perfils de negoci adoptats:**
+     - **C3 · VIPs Recurrents d'Alt Valor (31.9% clients · 66.7% facturació):** Programa Club VIP i línia directa.
+     - **C0 · Ocasionals Estables de Tiquet Mitjà (40.4% clients · 20.5% facturació):** Venda creuada de complements i accessoris (zero devolucions).
+     - **C1 · Freqüents amb Alta Devolució (16.0% clients · 30.0% devolucions en ecommerce):** Guia interactiva de talles, xat tècnic i ajust gratuït en botiga física.
+     - **C2 · Inactius en Risc d'Abandonament (11.8% clients · 248 dies sense comprar):** Campanya de reactivació amb revisió de cadena i frens al taller mecànic (on tenen un 31.2% d'interès alt).
+- **On es pot vore?:** A `notebooks/04_segmentacio_clients.ipynb`, `notebooks/04_visualitzacio_clusters.ipynb`, `docs/CP3.md` (Part II), `data/derived/s4_*.csv` i les gràfiques `evidencies/s4_*.png`.

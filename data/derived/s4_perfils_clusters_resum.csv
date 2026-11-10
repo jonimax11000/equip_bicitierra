@@ -1,0 +1,5 @@
+Segment,n_clients,pct_clients,annual_spend,orders_last_12m,avg_order_value,days_since_last_order,returns_ratio,tenure_months,age,total_spend_mil,pct_facturacio
+Ocasionals Estables de Tiquet Mitjà,807,40.4,698.38,3.63,199.67,51.74,0.0,61.93,43.42,563.6,20.4
+Freqüents amb Alta Devolució,319,16.0,686.1,4.87,147.83,56.21,0.3,63.67,40.56,218.9,7.9
+Inactius en Risc d'Abandonament (Churn),237,11.8,616.14,2.65,220.47,248.43,0.02,66.16,45.78,146.0,5.3
+VIPs Recurrents d'Alt Valor,637,31.8,2880.44,8.45,391.33,38.51,0.05,60.83,44.1,1834.8,66.4
