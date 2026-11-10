@@ -97,3 +97,97 @@ Igual que a l'exercici de classe dels vins (on separar vi blanc i vi negre millo
 
 - **Compensa la complexitat?:** **Sí.** Passar de `seasonal_lag12` (17,40) o de la nostra millor baseline heurística (14,19) a una regressió lineal regularitzada amb `Ridge` redueix l'error fins a **12,05 bicicletes** (en model global únic) i **11,36 bicicletes** (en model segmentat per producte), la qual cosa suposa un estalvi net d'entre **460 i 610 bicicletes mal assignades a l'any** en el conjunt de les 18 sèries. En canvi, models més pesats com `RandomForest (1000 arbres)` (MAE 12,90) o `GradientBoosting (1000 arbres)` (MAE 14,38) són més lents, menys explicables i no superen a `Ridge`.
 - **Model seleccionat i congelat per a la prova única de 2026 (Setmana 5):** Congelem **`ridge_100`** com a model principal canònic de referència (juntament amb la variant segmentada per producte documentada a `03_modelatge_sklearn.ipynb`), sense haver consultat en cap moment el conjunt de prova de 2026.
+
+---
+---
+
+# PART II · Setmana 4 — Segmentació de Clients amb K-Means, Perfils RFM i Accions Comercials
+
+- **Notebooks:** `notebooks/04_segmentacio_clients.ipynb` i `notebooks/04_visualitzacio_clusters.ipynb`.
+- **Evidències i dades:** `evidencies/s4_*.png` (8 gràfiques) i `data/derived/s4_*.csv`.
+- **Píndola de referència:** `08 · Clustering i interpretació de perfils` (https://ieseljust.github.io/iabd-26-27/PINDOLES_AMPLIADES/docs/clustering-i-segmentacio/index.html).
+
+---
+
+## 6. Preparació i selecció justificada de variables sobre `customers.csv`
+
+### 6.1 Independència entre taules i tractament de nuls
+- **Sense encreuament amb vendes:** La mostra de 2.000 clients és independent de `sales_history.csv` i no té clau transaccional comuna; el clustering es fa estrictament a nivell de client.
+- **Recuperació matemàtica del 100% de nuls en despesa:** Vam identificar que `annual_spend` absent en 30 clients equival exactament a `avg_order_value * orders_last_12m`, recuperant el valor sense cap pèrdua d'informació. En `age` i `days_since_last_order` s'imputa la mediana (43 anys i 44 dies).
+
+### 6.2 Exclusió d'identificadors, constants i redundàncies
+- **Exclosos de la geometria:** `customer_id` (codi identificatiu que no reflecteix distància de comportament) i `snapshot_date` (data comuna constant `2026-06-30` sense variabilitat).
+- **Control de redundàncies:** Per evitar sobrepesar la dimensió econòmica ($annual\_spend = orders \times avg\_order\_value$), seleccionem **`annual_spend`** com a representant monetari i reservem `avg_order_value` per a la caracterització posterior.
+- **Matriu RFM + Comportament seleccionada (5 variables):**
+  1. **Recència (R):** `days_since_last_order` (dies des de l'última compra).
+  2. **Freqüència (F):** `orders_last_12m` (nombre de comandes en 12 mesos).
+  3. **Valor Monetari (M):** `annual_spend` (despesa anual en euros).
+  4. **Incidències / Devolucions:** `returns_ratio` (proporció de comandes retornades).
+  5. **Antiguitat:** `tenure_months` (mesos de relació amb la botiga).
+
+### 6.3 Estandardització (`StandardScaler`)
+Atès que `annual_spend` arriba fins a 13.968 € i `returns_ratio` oscil·la entre 0 i 1, sense escalar la despesa dominaria el 99% de la distància euclidiana. Apliquem `StandardScaler` per fixar mitjanes en 0 i desviacions típiques en 1 abans de calcular distàncies.
+
+---
+
+## 7. Determinació de $k$, Estabilitat (ARI) i Comparació amb DBSCAN
+
+### 7.1 Mètode del colze i Coeficient de Silueta ($k=2$ a $7$)
+| $k$ | Inèrcia (WCSS) | Silueta mitjana | Diagnòstic de negoci |
+| :---: | :---: | :---: | :--- |
+| 2 | 7.862,0 | 0,212 | Divisió massa grollera (actius vs poc actius) |
+| 3 | 6.549,3 | 0,249 | Agrupa massa les devolucions amb clients ordinaris |
+| **4** | **5.494,4** | **0,247** | **Òptim: Colze clar (-30,1% inèrcia), màxima utilitat comercial i separació nítida** |
+| 5 | 4.628,7 | 0,243 | Segmenta de manera redundant la base estàndard |
+| 6 | 3.993,4 | 0,259 | Subdivideix artificialment els VIPs |
+
+Seleccionem **$k = 4$**: representa el punt d'inflexió de la corba d'inèrcia (`evidencies/s4_grafic1_colze_i_silueta.png`), manté un coeficient de silueta robust (0,247) i separa 4 grups operativament diferents.
+
+### 7.2 Estabilitat de la partició entre llavors (Adjusted Rand Index)
+Per verificar que els grups no depenen de l'atzar de la inicialització, avaluem l'ARI comparant la llavor 42 amb 4 llavors diferents:
+- $ARI(42 \text{ vs } 99) = \mathbf{0,9932}$
+- $ARI(42 \text{ vs } 123) = \mathbf{0,9949}$
+- $ARI(42 \text{ vs } 777) = \mathbf{0,9932}$
+- $ARI(42 \text{ vs } 2026) = \mathbf{0,9949}$
+
+L'ARI és pràcticament 1,0, demostrant una **estabilitat gairebé perfecta**.
+
+### 7.3 Contrast amb DBSCAN i Projecció PCA (2D)
+- **DBSCAN (`eps=0.9, min_samples=8`):** Fusiona la massa central i detecta un 10,2% de clients atípics com a soroll (`-1`), corresponents a despeses extremes ($>8.000$ €) o devolucions totals.
+- **PCA 2D (`evidencies/s4_grafic2_pca_clusters_2d.png`):** Els dos primers components expliquen el **54,8% de la variància total** (PC1 34,1% = volum/despesa; PC2 20,7% = recència/devolucions), confirmant que els 4 clusters ocupen quadrants clarament diferenciats.
+
+---
+
+## 8. Definició dels 4 Perfils de Clients i Accions de Negoci
+
+| Cluster / Perfil | N clients | % Clients | Despesa mitj. (€) | Comandes mitj. | Tiquet mitj. (€) | Recència mitj. | Devolucions % | Canal top | Interès Taller |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **C3 · VIPs Recurrents d'Alt Valor** | 637 | **31,9 %** | **2.880,44 €** | **8,45** | **391,33 €** | 38,5 dies | 5,0 % | Ecommerce (53%) | 21,5 % High |
+| **C0 · Ocasionals Estables de Tiquet Mitjà** | 807 | **40,4 %** | 698,38 € | 3,63 | 199,67 € | 51,7 dies | **0,0 %** | Ecommerce (57%) | 27,8 % High |
+| **C1 · Freqüents amb Alta Devolució** | 319 | **16,0 %** | 686,10 € | 4,87 | 147,83 € | 56,2 dies | **30,0 %** | Ecommerce (58%) | 21,3 % High |
+| **C2 · Inactius en Risc d'Abandonament** | 237 | **11,8 %** | 616,14 € | 2,65 | 220,47 € | **248,4 dies** | 2,0 % | Ecommerce (57%) | **31,2 % High** |
+
+### Perfil 1: VIPs Recurrents d'Alt Valor (C3)
+- **Lectura empírica:** Són el motor econòmic de BiciTierra: representen el **66,7% de tota la facturació de la botiga** (Principi de Pareto, `evidencies/s4_grafic5_pareto_facturacio.png`). Compren cada mes (mediana 28 dies), gasten més de 2.800 € l'any i tenen molt poques devolucions.
+- **Acció comercial:** Programa **Club BiciTierra VIP** (línia directa d'atenció, revisió anual de seguretat gratuïta i presentacions exclusives de novetats elèctriques).
+- **KPI de comprovació:** Taxa de retenció $>92\%$ anual i increment del $+8\%$ en despesa a 12 mesos.
+
+### Perfil 2: Ocasionals Estables de Tiquet Mitjà (C0)
+- **Lectura empírica:** El grup més nombrós (40,4% de la comunitat). Compren cada 1-2 mesos amb **zero devolucions absolutes** (satisfacció total de producte, `evidencies/s4_grafic4_boxplots_variables_clau.png`).
+- **Acció comercial:** Campanyes de *cross-selling* per correu amb recomanació de complements i accessoris (cascos, llums, ciclocomputadors) amb descompte creixent en la 4a comanda.
+- **KPI de comprovació:** Incrementar el tiquet mitjà en un $+15\%$ i passar de 3,6 a 4,5 comandes anuals.
+
+### Perfil 3: Freqüents amb Alta Devolució (C1)
+- **Lectura empírica:** Compren sovint (4,9 comandes/any), però retornen el **30% de les seues comandes**, la immensa majoria en el canal online (`ecommerce` 58,3%). Concentren els costos logístics inversos de la botiga.
+- **Acció comercial:** Guia interactiva de talles i compatibilitat a la web, xat tècnic pre-venda i servei gratuït d'ajust a les botigues físiques de la Safor/Ribera.
+- **KPI de comprovació:** Reduir la taxa de devolució del $30\%$ a menys del $15\%$ en 6 mesos.
+
+### Perfil 4: Inactius en Risc d'Abandonament (C2)
+- **Lectura empírica:** Més de **8 mesos sense comprar (248 dies de mitjana)**, però tenen un tiquet històric respectable (220 €) i el major percentatge d'interès en servei mecànic (**31,2% High**, `evidencies/s4_grafic7_canal_i_servei_taller.png`).
+- **Acció comercial:** Campanya de reactivació (*win-back*) *«Torna a rodar amb BiciTierra»*: cupó d'ajust gratuït de cadena i frens al taller i descompte en la posada a punt de temporada.
+- **KPI de comprovació:** Aconseguir una taxa de reactivació del $20\%$ (comanda o visita de taller) en els 60 dies següents.
+
+---
+
+## 9. Pipeline d'Assignació per a Nous Clients (`predict`)
+S'ha implementat i verificat una funció reproduïble `assignar_segment_nou_client(nous_df)` que utilitza el `scaler` ajustat originalment per transformar les 5 variables i predir l'etiqueta de cluster sense cap fuga de dades (`data/derived/s4_customers_segmentats.csv`).
