@@ -82,3 +82,31 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
   1. Aplicar la regla lògica de magatzem $pred = \min(pred, stock\_units)$, ja que mai es pot vendre més de l'estoc disponible a començament de mes.
   2. Dissenyar la baseline amb 5 variables (canal + producte + regió + campanya + mes), reduint l'error de campanya d'estiu de 51.29 a 16.85.
 - **On es pot vore?:** A `docs/CP2.md` (apartat 6) i a `notebooks/02_preparacio_baseline.ipynb`.
+
+---
+
+## D8 · Elecció del model Ridge regularitzat ($\alpha = 100$) i transformacions cícliques (Setmana 3)
+
+- **Situació:** A la Setmana 3 havíem de passar de regles basades en mitjanes (baselines) a un model d'aprenentatge automàtic que combinara simultàniament l'estacionalitat (`lag_12`), la inèrcia recent (`lag_1`), el calendari i les decisions comercials planificades (`marketing_budget`, `planned_discount`, `campaign`, `list_price`, `stock_units`), sense caure en sobreajust (*overfitting*) ni en fuga de dades.
+- **Què hem decidit:**
+  1. Entrenar una **Regressió Lineal Regularitzada Ridge (L2)** incorporant harmònics estacionals ($\sin$ i $\cos$ del mes i la seua interacció amb cada línia de producte) i codificació *one-hot*.
+  2. Aprendre les medianes d'imputació i l'estandardització (mitjana i desviació típica) **exclusivament sobre el conjunt d'entrenament (2022–2024)** abans d'aplicar-les a validació (2025).
+  3. Seleccionar i congelar **`ridge_100` ($\alpha = 100$)** com a model definitiu després de comprovar en validació 2025 que obté un **MAE de 12.05 unitats** i un **WAPE de l'11.61%**, superant clarament `group_mean` (18.75), `seasonal_lag12` (17.40) i la nostra millor baseline de S2 (14.19).
+- **Altres opcions que vam pensar:**
+  - Usar regressió lineal sense regularitzar o amb penalització baixa ($\alpha = 1$, MAE 12.43; $\alpha = 10$, MAE 12.37).
+  - Usar models complexos de Deep Learning (Keras), que vam descartar perquè amb només 648 files d'entrenament patirien un sobreajust sever i perdrien interpretabilitat per al negoci.
+- **Per què triem `ridge_100`?:** Perquè una penalització $\alpha = 100$ esmorteïx el soroll entre variables correlacionades (com retards, pressupost i campanyes), evita coeficients desmesurats i ens dóna un estalvi net d'unes **5 bicicletes d'error per sèrie i mes** respecte a la referència estacional i **més de 2 bicicletes** respecte a la millor heurística de la Setmana 2, mantenint un model ràpid, reproduïble i explicable.
+- **On es pot vore?:** A `notebooks/02_modelatge_baseline.ipynb` (apartats 3 i 4), `docs/CP3.md` i les gràfiques `evidencies/s3_*.png`.
+
+---
+
+## D9 · Comparativa amb `scikit-learn`: Subconjunts `S1`–`S5`, Arbres vs Lineals i Models Especialitzats per Producte (Setmana 3)
+
+- **Situació:** Volíem comprovar amb rigor científic si altres algorismes de `scikit-learn` (`DecisionTree`, `RandomForest`, `GradientBoosting`, `SVR`, `Lasso`, `ElasticNet`, `PolynomialFeatures`) o noves variables de negoci podien millorar encara més la predicció sobre 2025.
+- **Què hem provat (182 models globals + 12 segmentats):**
+  1. **Codificació:** `One-Hot Encoding` (`get_dummies`) supera `LabelEncoder` en més d'1.5 bicicletes de MAE als models lineals.
+  2. **Ajust d'arbres (`max_leaf_nodes` de 2 a 150):** L'arbre individual assoleix el seu òptim en **`max_leaf_nodes = 20` (MAE 15.48)**, quedant per darrere de `RandomForest (500 arbres)` (**MAE 12.82**) i `GradientBoosting (lr=0.03)` (**MAE 12.54**), i tots ells per darrere dels models lineals regularitzats (`Ridge`, `ElasticNet`, `SVR linear`).
+  3. **Enginyeria de variables de negoci (`S4_enginyeria_negoci`):** Afegir el preu efectiu amb descompte (`effective_price`), els ràtios demanda/estoc (`ratio_lag12_stock`) i la mitjana mòbil (`rolling_mean_3`) redueix el MAE del model global fins a **11.63 bicicletes (WAPE 11.20%)**.
+  4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** Igual que en l'exercici de classe dels vins (blanc vs negre), entrenar un `Pipeline` `Ridge(alpha=10)` independent per a cada tipus de bicicleta baixa el MAE global a **11.36 bicicletes (WAPE 10.95%, $R^2 = 0.885$)**.
+- **Què hem decidit:** Mantenir **`ridge_100`** com a model global canònic del flux principal (per consistència amb la plantilla de la Setmana 5) i presentar l'arquitectura **`Ridge Segmentat per Producte` (MAE 11.36)** i el subconjunt **`S4_enginyeria_negoci` (MAE 11.63)** com a troballes avançades de l'equip en la memòria i el dashboard.
+- **On es pot vore?:** A `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md` i les 12 gràfiques `evidencies/s3_grafic1_*.png` a `s3_grafic12_*.png`.
