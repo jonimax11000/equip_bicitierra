@@ -82,7 +82,7 @@ A `notebooks/03_modelatge_sklearn.ipynb` i `notebooks/03_visualitzacio_models.ip
 | **★ Ridge Especialitzat per Producte** | **3 Models `Ridge(alpha=10)` (`urban`/`mountain`/`electric`)** | **`S3_cicl_inter`** | **11,36** | **10,95 %** | **15,82** | **0,885** |
 
 ### Per què entrenar models separats per línia de bicicleta millora encara més (`MAE 11,36`)?
-Igual que a l'exercici de classe dels vins (on separar vi blanc i vi negre millorava el resultat), cada gamma de bicicleta té dinàmiques pròpies: `electric` té un fort creixement anual i preus alts (MAE **8,54**), `mountain` té pics molt pronunciats a primavera/estiu (MAE **12,10**) i `urban` té un volum base més alt a `metro` i `coast` (MAE **14,45**).
+Com a equip ens vam plantejar la hipòtesi de si un únic model global podia capturar les peculiaritats de tres mercats tan dispars. En separar l'aprenentatge per línia de producte, comprovem que cada gamma té dinàmiques pròpies que un model conjunt tendeix a suavitzar: `electric` té un fort creixement anual i preus alts (MAE **8,54**), `mountain` té pics molt pronunciats a primavera/estiu (MAE **12,10**) i `urban` té un volum base més alt a `metro` i `coast` (MAE **14,45**). Entrenar pipelines especialitzats independents permet que cadascun aprenga els seus propis coeficients i patrons estacionals sense interferències de les altres gammes.
 
 ---
 

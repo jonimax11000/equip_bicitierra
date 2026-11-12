@@ -21,7 +21,7 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
   - **Entrenament:** Anys 2021 a 2024 (per a aprendre patrons i mitjanes; amb `lag_12` a partir de 2022).
   - **Validació:** Any 2025 sencer (per a comparar i avaluar tots els nostres models).
   - **Prova reservada:** De gener a juny de 2026. Aquest bloc està "prohibit" i guardat sota clau fins a la Setmana 5.
-- **Altres opcions que vam pensar:** Barrejar les files a l'atzar com fem normalment a classe.
+- **Altres opcions que vam pensar:** Barrejar les files a l'atzar amb un `train_test_split` clàssic.
 - **Per què ho descartem?:** Perquè si barregem files a l'atzar, el model aprendria amb dades del futur per a predir el passat. Això és fer trampes (*data leakage*) i a la vida real no funcionaria.
 - **On es pot vore?:** A `data/derived/particions.csv` i al notebook `notebooks/02_preparacio_baseline.ipynb`.
 
@@ -107,6 +107,6 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
   1. **Codificació:** `One-Hot Encoding` (`get_dummies`) supera `LabelEncoder` en més d'1.5 bicicletes de MAE als models lineals.
   2. **Ajust d'arbres (`max_leaf_nodes` de 2 a 150):** L'arbre individual assoleix el seu òptim en **`max_leaf_nodes = 20` (MAE 15.48)**, quedant per darrere de `RandomForest (500 arbres)` (**MAE 12.82**) i `GradientBoosting (lr=0.03)` (**MAE 12.54**), i tots ells per darrere dels models lineals regularitzats (`Ridge`, `ElasticNet`, `SVR linear`).
   3. **Enginyeria de variables de negoci (`S4_enginyeria_negoci`):** Afegir el preu efectiu amb descompte (`effective_price`), els ràtios demanda/estoc (`ratio_lag12_stock`) i la mitjana mòbil (`rolling_mean_3`) redueix el MAE del model global fins a **11.63 bicicletes (WAPE 11.20%)**.
-  4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** Igual que en l'exercici de classe dels vins (blanc vs negre), entrenar un `Pipeline` `Ridge(alpha=10)` independent per a cada tipus de bicicleta baixa el MAE global a **11.36 bicicletes (WAPE 10.95%, $R^2 = 0.885$)**.
+  4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** A partir de la hipòtesi que cada família de bicicletes té patrons de compra molt dispars, entrenar un `Pipeline` `Ridge(alpha=10)` independent per a cada tipus de bicicleta baixa el MAE global a **11.36 bicicletes (WAPE 10.95%, $R^2 = 0.885$)**.
 - **Què hem decidit:** Mantenir **`ridge_100`** com a model global canònic del flux principal (per consistència amb la plantilla de la Setmana 5) i presentar l'arquitectura **`Ridge Segmentat per Producte` (MAE 11.36)** i el subconjunt **`S4_enginyeria_negoci` (MAE 11.63)** com a troballes avançades de l'equip en la memòria i el dashboard.
 - **On es pot vore?:** A `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md` i les 12 gràfiques `evidencies/s3_grafic1_*.png` a `s3_grafic12_*.png`.

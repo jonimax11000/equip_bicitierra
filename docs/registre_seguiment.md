@@ -52,7 +52,7 @@
 
 ## Detall de la Setmana 3
 
-- **El nostre objectiu:** Adaptar tota la bateria d'algorismes i tècniques de `scikit-learn` vistes en classe (`Pipeline`, `StandardScaler`, `PolynomialFeatures`, `DecisionTreeRegressor`, `RandomForestRegressor`, `GradientBoostingRegressor`, `SVR`, `Lasso`, `Ridge`, `ElasticNet` i `permutation_importance`) a les regles temporals estrictes de BiciTierra Market sobre l'any 2025, per batre les referències (`group_mean` 18.75 i `seasonal_lag12` 17.40) i la nostra millor baseline de la Setmana 2 (MAE 14.19), sense tocar el test de 2026.
+- **El nostre objectiu:** Avaluar de forma sistemàtica una àmplia bateria d'algorismes i tècniques de `scikit-learn` (`Pipeline`, `StandardScaler`, `PolynomialFeatures`, `DecisionTreeRegressor`, `RandomForestRegressor`, `GradientBoostingRegressor`, `SVR`, `Lasso`, `Ridge`, `ElasticNet` i `permutation_importance`) sota les regles temporals estrictes de BiciTierra Market sobre l'any 2025, per batre les referències (`group_mean` 18.75 i `seasonal_lag12` 17.40) i la nostra millor baseline de la Setmana 2 (MAE 14.19), sense tocar el test de 2026.
 - **Què hem aconseguit fer:**
   - Vam mantenir el quadern canònic `notebooks/02_modelatge_baseline.ipynb` i vam crear dos quaderns complets de la Setmana 3 seguint l'estructura de la Setmana 2:
     1. **`notebooks/03_modelatge_sklearn.ipynb` (34 cel·les):** Preprocessament (`One-Hot` vs `LabelEncoder`), matriu de correlació, definició de **5 subconjunts de variables (`S1` a `S5`)**, corbes d'*Underfitting* vs *Overfitting* (`max_leaf_nodes` de 2 a 150 en arbres i barrido d'$\alpha$ en `Ridge`/`Lasso`/`ElasticNet`), comparativa de **182 models globals** i **12 models especialitzats per segment** (producte i canal), `permutation_importance`, coeficients $\beta$ i anàlisi dels 10 pitjors errors (`errors_valid`).
@@ -65,7 +65,7 @@
     - Model Especialitzat per Línia de Producte **`Ridge(alpha=10)` Segmentat (`urban`, `mountain`, `electric`)**: MAE **11.36** | WAPE **10.95%** ($R^2 = 0.885$, amb MAE de només **8.54** en bicis elèctriques!).
   - Vam exportar totes les taules a `data/derived/s3_*.csv` per a Power BI.
 - **Dubtes que vam tindre i com els vam resoldre:**
-  - Volíem saber si codificar amb `LabelEncoder` (com a l'exercici d'Iowa) o amb `get_dummies` (com a l'exercici dels vins) canviava el resultat: vam fer l'experiment i vam demostrar que `One-Hot Encoding` millora el MAE en més d'1.5 bicicletes als models lineals.
+  - Com a equip ens vam plantejar el dubte metodològic de com codificar les variables categòriques: comparar `LabelEncoder` davant de `One-Hot Encoding` (`pd.get_dummies`). Vam fer l'experiment formal i vam demostrar que `One-Hot Encoding` millora el MAE en més d'1.5 bicicletes als models lineals perquè no imposa cap ordre numèric arbitrari entre categories (com canals o regions).
   - També vam comprovar què passava amb la Regressió Polinòmica de Grau 2 i 3: amb totes les variables sobreajusta (MAE 21.38), però sobre el subconjunt filtrat `S5_top_correlacio` i regularitzada amb `Ridge(100)` baixa l'error a **11.74**.
 - **Decisió important:** Congelem **`ridge_100`** com a model global canònic del projecte (MAE **12.05**) i deixem documentada l'arquitectura **`Ridge Segmentat per Producte` (MAE 11.36)** i el subconjunt **`S4_enginyeria_negoci` (MAE 11.63)** com a aportacions d'alt valor de l'equip.
 - **Pròxim pas:** Setmana 4 (CP3), realitzar la segmentació de clients sobre `customers.csv` amb K-Means i definir perfils accionables de negoci.
