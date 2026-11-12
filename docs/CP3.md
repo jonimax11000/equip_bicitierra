@@ -96,7 +96,13 @@ Igual que a l'exercici de classe dels vins (on separar vi blanc i vi negre millo
 ## 5. Decisió final del model congelada abans de la Setmana 5
 
 - **Compensa la complexitat?:** **Sí.** Passar de `seasonal_lag12` (17,40) o de la nostra millor baseline heurística (14,19) a una regressió lineal regularitzada amb `Ridge` redueix l'error fins a **12,05 bicicletes** (en model global únic) i **11,36 bicicletes** (en model segmentat per producte), la qual cosa suposa un estalvi net d'entre **460 i 610 bicicletes mal assignades a l'any** en el conjunt de les 18 sèries. En canvi, models més pesats com `RandomForest (1000 arbres)` (MAE 12,90) o `GradientBoosting (1000 arbres)` (MAE 14,38) són més lents, menys explicables i no superen a `Ridge`.
-- **Model seleccionat i congelat per a la prova única de 2026 (Setmana 5):** Congelem **`ridge_100`** com a model principal canònic de referència (juntament amb la variant segmentada per producte documentada a `03_modelatge_sklearn.ipynb`), sense haver consultat en cap moment el conjunt de prova de 2026.
+- **Model seleccionat i congelat per a la prova única de 2026 (Setmana 5):** Congelem **`ridge_100`** com a model principal canònic de referència (juntament amb la variant segmentada per producte documentada a `03_modelatge_sklearn.ipynb`).
+- **Model, predictors i paràmetres deixats per escrit abans de la prova:**
+  - **Model:** `Ridge(alpha=100)`, disseny de variables `S3_cicl_inter`. Només es va provar `alpha` = 1, 10 i 100 i es va triar amb la validació de 2025.
+  - **Predictors admesos (coneguts abans del mes):** `month`, `channel`, `product_line`, `region`, `marketing_budget`, `planned_discount`, `stock_units`, `list_price`, `campaign`, `days_in_month`, `lag_1` i `lag_12`. A més, el disseny `S3_cicl_inter` afig `month_sin`, `month_cos`, `time_index` i les interaccions estacionals per línia de producte, amb *one-hot* de les categòriques.
+  - **Excloses:** `revenue`, `website_sessions`, `marketing_spend`, `avg_discount`, `closing_stock_units` i `stockout`, perquè només es coneixen al tancament del mes.
+  - **Particions i preparació:** entrenament 2022–2024, validació 2025, prova gener–juny 2026 i previsió de juliol 2026. Medianes d'imputació i escalat calculats només amb l'entrenament. Prediccions limitades entre 0 i `stock_units`.
+- **Transparència sobre el test de 2026:** el test ja es va veure abans d'escriure açò. `02_modelatge_baseline.ipynb` es va executar sencer el 21-10 i va donar MAE 16,14. La tria de `ridge_100` es va fer només amb la validació de 2025 i no s'ha canviat el model després de veure el test. Per tant, la decisió es va escriure després d'haver vist el resultat i no abans, i ho diem per no presentar-la com una prova «verge».
 
 ---
 ---
@@ -153,7 +159,7 @@ Per verificar que els grups no depenen de l'atzar de la inicialització, avaluem
 L'ARI és pràcticament 1,0, demostrant una **estabilitat gairebé perfecta**.
 
 ### 7.3 Contrast amb DBSCAN i Projecció PCA (2D)
-- **DBSCAN (`eps=0.9, min_samples=8`):** Fusiona la massa central i detecta un 10,2% de clients atípics com a soroll (`-1`), corresponents a despeses extremes ($>8.000$ €) o devolucions totals.
+- **DBSCAN (`eps=0.9, min_samples=8`):** Fusiona la massa central i detecta 171 clients (8,6%) com a soroll (`-1`), corresponents a despeses extremes ($>8.000$ €) o devolucions totals.
 - **PCA 2D (`evidencies/s4_grafic2_pca_clusters_2d.png`):** Els dos primers components expliquen el **54,8% de la variància total** (PC1 34,1% = volum/despesa; PC2 20,7% = recència/devolucions), confirmant que els 4 clusters ocupen quadrants clarament diferenciats.
 
 ---
@@ -168,7 +174,7 @@ L'ARI és pràcticament 1,0, demostrant una **estabilitat gairebé perfecta**.
 | **C2 · Inactius en Risc d'Abandonament** | 237 | **11,8 %** | 616,14 € | 2,65 | 220,47 € | **248,4 dies** | 2,0 % | Ecommerce (57%) | **31,2 % High** |
 
 ### Perfil 1: VIPs Recurrents d'Alt Valor (C3)
-- **Lectura empírica:** Són el motor econòmic de BiciTierra: representen el **66,7% de tota la facturació de la botiga** (Principi de Pareto, `evidencies/s4_grafic5_pareto_facturacio.png`). Compren cada mes (mediana 28 dies), gasten més de 2.800 € l'any i tenen molt poques devolucions.
+- **Lectura empírica:** Són el motor econòmic de BiciTierra: representen el **66,4% de tota la facturació de la botiga** (Principi de Pareto, `evidencies/s4_grafic5_pareto_facturacio.png`). Compren cada mes (mediana 28 dies), gasten més de 2.800 € l'any i tenen molt poques devolucions.
 - **Acció comercial:** Programa **Club BiciTierra VIP** (línia directa d'atenció, revisió anual de seguretat gratuïta i presentacions exclusives de novetats elèctriques).
 - **KPI de comprovació:** Taxa de retenció $>92\%$ anual i increment del $+8\%$ en despesa a 12 mesos.
 
@@ -186,6 +192,29 @@ L'ARI és pràcticament 1,0, demostrant una **estabilitat gairebé perfecta**.
 - **Lectura empírica:** Més de **8 mesos sense comprar (248 dies de mitjana)**, però tenen un tiquet històric respectable (220 €) i el major percentatge d'interès en servei mecànic (**31,2% High**, `evidencies/s4_grafic7_canal_i_servei_taller.png`).
 - **Acció comercial:** Campanya de reactivació (*win-back*) *«Torna a rodar amb BiciTierra»*: cupó d'ajust gratuït de cadena i frens al taller i descompte en la posada a punt de temporada.
 - **KPI de comprovació:** Aconseguir una taxa de reactivació del $20\%$ (comanda o visita de taller) en els 60 dies següents.
+
+### Diferències entre perfils
+- **VIPs i Ocasionals** es diferencien en el volum: 2.880 € i 8,45 comandes a l'any davant de 698 € i 3,63. Els dos tenen devolucions baixes (5% i 0%).
+- **Ocasionals i Freqüents amb Alta Devolució** gasten quasi el mateix (698 € i 686 €) i la recència és semblant (52 i 56 dies). Es separen per les devolucions (0% davant de 30%) i pel tiquet (200 € davant de 148 €). Si només miràrem la despesa, no els distingiríem.
+- **Inactius** es distingeixen per la recència: 248 dies sense comprar davant de 38–56 dies dels altres tres. Tenen un tiquet respectable (220 €) i el major interés en taller.
+
+### Casos fronterers
+- **Soroll de DBSCAN:** 171 clients (8,6%) no encaixen en cap zona densa. Per perfil: 96 en VIPs, 56 en Freqüents amb Alta Devolució, 19 en Inactius i cap en Ocasionals.
+- **Despesa extrema:** els 15 clients que gasten més de 8.000 € a l'any són tots soroll i tots VIPs. Exemple: C00291 gasta 13.968,60 € amb 10 comandes i 21 dies de recència. Són molt diferents de la mitjana de VIPs (2.880 €), així que són un cas a banda i no un VIP típic.
+- **Devolucions totals:** 39 dels 171 clients de soroll retornen la meitat o més de les comandes. Exemples: C00530 (2 comandes, 184 € i 100% de devolucions) i C00587 (1 comanda, 48 € i 100%). Pertanyen a Freqüents amb Alta Devolució, però amb poc volum no es pot saber si són un patró o un cas aïllat.
+- **Solapament entre perfils:** la taxa de devolució dels Freqüents va de 0,14 a 1,00 (mediana 0,25) i la dels VIPs arriba a 0,36. Un client amb ~0,3 de devolucions pot caure en un perfil o en l'altre segons la resta de variables.
+
+### Què hauria de comprovar l'empresa abans d'aplicar cada acció
+- **Club VIP:** que el 66,4% de la facturació no depenga de molt pocs clients (els 15 que gasten més de 8.000 € són un cas a banda) i que el cost dels avantatges (revisió gratuïta i línia directa) compense. Convé provar-ho primer amb un grup reduït.
+- **Cross-selling a Ocasionals:** que el descompte creixent en la 4a comanda augmente realment les comandes i no regale marge a clients que ja comprarien. Es compararia un grup amb la campanya i un altre sense.
+- **Guia de talles per a Freqüents amb Alta Devolució:** que les devolucions vinguen realment de la talla o compatibilitat. Les dades no diuen el motiu de la devolució, així que primer caldria registrar-lo.
+- **Win-back a Inactius:** que els 248 dies siguen abandonament real i no compres estacionals (una bici es compra cada molts anys). Caldria mirar el seu historial i provar la campanya amb una mostra abans d'estendre-la.
+
+### Utilitat i límits
+- **No hi ha una segmentació «correcta»:** els quatre perfils són útils perquè cadascun duu a una acció diferent, però en una altra execució o amb altres variables podrien eixir uns altres grups.
+- **Separació moderada:** la silueta és de 0,247, així que els grups es toquen i hi ha clients de frontera. L'estabilitat sí és alta (ARI de 0,993 a 0,995), però això només diu que el resultat no depén de la llavor.
+- **Dades sintètiques i una sola foto:** hi ha una data de tall (`snapshot_date`), així que no veiem com canvia un client amb el temps. Un client que ara és Inactiu pot haver comprat una sola vegada gran.
+- **Clients i vendes no es poden unir:** no hi ha clau comuna, així que no podem dir quant de les vendes previstes ve de cada perfil.
 
 ---
 
