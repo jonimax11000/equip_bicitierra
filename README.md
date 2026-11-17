@@ -9,7 +9,7 @@
 | 3       | Curs 2026-2027  | Completada (model triat: `ridge_100`) |
 | 4       | Curs 2026-2027  | CP3 completat (K-Means, k=4) |
 | 5       | Curs 2026-2027  | Completada (test 2026 i previsió de juliol) |
-| 6       | Curs 2026-2027  | Pendent (CP4: dashboard, memòria i defensa) |
+| 6       | Curs 2026-2027  | En curs (CP4: dashboard fet; memòria a mitges; defensa pendent) |
 
 ## Objectiu
 
@@ -54,7 +54,8 @@ Notebooks **principals** (els que sostenen els resultats):
 8. `notebooks/04_visualitzacio_clusters.ipynb` (S4 · gràfics de segments)
 9. `notebooks/05_prova_final_i_previsio.ipynb` (S5 · test 2026, SHAP/LIME i juliol)
 10. `notebooks/05_visualitzacio_xai_i_previsio.ipynb` (S5 · gràfics d'evidència)
-11. Dashboard Power BI i memòria (S6 · CP4)
+11. Dashboard Power BI (S6 · CP4): `evidencies/BiciTierra_Informe.pbix`, amb les captures a `evidencies/` i les taules de dades a `data/derived/`
+12. Memòria final: `docs/memoria_final.md`
 
 Notebooks de **suport** (plantilles o versions anteriors, no cal executar-los per reproduir): `01_eda.ipynb`, `setmana1.ipynb`, `03_segmentacio.ipynb`.
 
@@ -81,7 +82,7 @@ es documenta ací i s'adapta al notebook. No s'usen rutes absolutes locals.
 - [x] S3 — Entrenament i comparació de models (`docs/CP3.md`)
 - [x] S4 · CP3 — Segmentació i perfils (`docs/CP3.md`)
 - [x] S5 — Prova final 2026 i previsió de juliol (`docs/decisions.md`, D11)
-- [ ] S6 · CP4 — Dashboard, memòria i defensa
+- [ ] S6 · CP4 — Dashboard, memòria i defensa (dashboard fet, memòria a mitges, defensa pendent)
 
 ## Conclusions principals
 
