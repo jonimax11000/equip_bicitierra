@@ -122,8 +122,8 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
   3. **Elecció de $k = 4$:** Després d'avaluar $k \in [2, 7]$, triem $k=4$ perquè suposa el punt d'inflexió clau del mètode del colze (-30.1% d'inèrcia respecte a $k=2$), manté una silueta de 0.247 i separa 4 grups nítids i d'alta utilitat comercial, davant de $k=3$ (que barrejava els compradors d'alta devolució amb els normals).
   4. **Estabilitat i explicabilitat:** Comprovar que la partició és ultra-estable davant diferents llavors aleatòries (ARI $= 0.993 - 0.995$), que els dos primers components de PCA expliquen el 54.8% de la variància i verificar amb DBSCAN la detecció de casos atípics com a soroll.
   5. **4 Perfils de negoci adoptats:**
-     - **C3 · VIPs Recurrents d'Alt Valor (31.9% clients · 66.7% facturació):** Programa Club VIP i línia directa.
-     - **C0 · Ocasionals Estables de Tiquet Mitjà (40.4% clients · 20.5% facturació):** Venda creuada de complements i accessoris (zero devolucions).
+     - **C3 · VIPs Recurrents d'Alt Valor (31.9% clients · 66.4% facturació):** Programa Club VIP i línia directa.
+     - **C0 · Ocasionals Estables de Tiquet Mitjà (40.4% clients · 20.4% facturació):** Venda creuada de complements i accessoris (zero devolucions).
      - **C1 · Freqüents amb Alta Devolució (16.0% clients · 30.0% devolucions en ecommerce):** Guia interactiva de talles, xat tècnic i ajust gratuït en botiga física.
      - **C2 · Inactius en Risc d'Abandonament (11.8% clients · 248 dies sense comprar):** Campanya de reactivació amb revisió de cadena i frens al taller mecànic (on tenen un 31.2% d'interès alt).
 - **On es pot vore?:** A `notebooks/04_segmentacio_clients.ipynb`, `notebooks/04_visualitzacio_clusters.ipynb`, `docs/CP3.md` (Part II), `data/derived/s4_*.csv` i les gràfiques `evidencies/s4_*.png`.
@@ -139,18 +139,19 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
      - Avaluem el model congelat `Ridge(alpha=100.0)` exclusivament sobre els 6 mesos de 2026, assolint:
        - **MAE:** **16.14 bicicletes** (reducció del **-40.1%** respecte a la mitjana històrica `group_mean` de 26.93, i del **-24.0%** respecte al retard estacional `seasonal_lag12` de 21.24).
        - **WAPE:** **13.53%** (controlat folgadament per davall de l'objectiu empresarial del 15%).
-       - **$R^2$:** **0.834** (demostrant una excel·lent variància explicada i absència de sobreajust o desplaçament de dades).
-     - La lleugera pujada del MAE de 12.05 a 16.14 unitats s'explica matemàticament per l'expansió del negoci: les vendes mitjanes de la botiga han passat de 103.8 bicis en 2025 a 119.2 bicis en 2026 (**+14.8% en volum absolut**). El residu mitjà és de només **-0.81 unitats** (biaix pràcticament nul).
+       - **$R^2$:** **0.834** (validació 2025: 0.875; el model empitjora moderadament en test, però explica bé la variància).
+     - El MAE puja de 12.05 a 16.14 unitats. Les vendes mitjanes passen de 103.8 (2025) a 119.2 (2026, **+14.8%**), però el model prediu de mitjana només ~104.9: hi ha **infrapredicció sistemàtica** (biaix real − predicció **+14.3**; el 83% de les files queda per sota del real; en validació era +3.9). L'error es concentra a abril i maig (campanya `spring`: MAE 26.1 vs 14.7). **Límit assumit:** el model no s'ha reentrenat amb 2025 i no captura del tot el nivell més alt de 2026 ni l'efecte de la campanya.
   2. **Explicabilitat Global i Local amb SHAP i LIME:**
-     - **SHAP (`LinearExplainer`):** Com garanteix la teoria de jocs cooperatius, la propietat d'additivitat es compleix amb exactitud micromètrica: $\text{predicció} = 95.42 + \sum \phi_i$. Els factors determinants a nivell global són l'estoc físic (`stock_units` amb importància mitjana de **11.87**) i els retards temporals (`lag_1` amb **6.06** i `lag_12` amb **4.25**), acompanyats per les interaccions harmòniques de les bicis elèctriques i de muntanya.
+     - **SHAP (`LinearExplainer`):** Com garanteix la teoria de jocs cooperatius, la propietat d'additivitat es compleix amb exactitud micromètrica: $\text{predicció} = 95.42 + \sum \phi_i$. Els factors determinants a nivell global són l'estoc físic (`stock_units` amb importància mitjana de **11.87**) i els retards temporals (`lag_1` amb **6.06** i `lag_12` amb **5.71**), acompanyats per les interaccions harmòniques de les bicis elèctriques i de muntanya.
      - **LIME (`LimeTabularExplainer`):** Aproximem localment la decisió mitjançant un subrogat lineal per a instàncies clau com el pic de demanda estival de juny 2026. La fidelitat local ($R^2 \approx 0.465$) confirma la recomanació de la píldora docent: *LIME és excel·lent per generar explicacions visuals intuïtives basades en regles de rang, però no s'ha de confiar cegament en els seus pesos locals davant la certesa matemàtica de SHAP sobre models lineals regularitzats*.
   3. **Previsió Oficial i Censura d'Estoc per a Juliol de 2026:**
      - Construïm els retards temporals reals per a les 18 sèries (`lag_1` procedent de juny 2026 i `lag_12` de juliol 2025) a partir de `sales_history.csv` amb zero valors absents.
      - Apliquem la censura de magatzem $\min(pred, stock\_units)$: la demanda prevista total és de **2.436 unitats**, traduint-se en una previsió de vendes efectives de **2.398 bicicletes** (davant un estoc global disponible de 2.951).
-     - Emetem el pla d'acció logístic per a les **6 sèries en tensió crítica ($\ge 90\%$ de saturació)**:
-       - **Ruptures segures:** `store | mountain | metro` (demanda 134 vs estoc 108, tensió del 124.1%, ruptura de 26 unitats) i `store | electric | inland` (demanda 57 vs estoc 45, tensió del 126.7%, ruptura de 12 unitats).
-       - **Risc extrem ($\ge 90\%$):** `ecommerce | electric | inland` (100.0%), `ecommerce | accessories | coast` (95.3%), `store | accessories | inland` (91.1%) i `ecommerce | electric | coast` (90.3%).
-       - Es recomana l'enviament urgent abans del 25 de juny i la redistribució interterritorial d'estoc o moderació de descomptes comercials.
+     - Emetem orientacions per a les **6 sèries amb tensió $\ge 90\%$** (3 per damunt del 100%), cadascuna amb nivell de confiança (error típic ±16 bicis; el model va infrapredir, de manera que les ruptures poden ser més probables):
+       - **Per damunt del 100%:** `store | mountain | metro` (134 vs 108, tensió 124.1%, dèficit ~26; confiança mitjana-alta), `store | electric | inland` (57 vs 45, tensió 127.1%, dèficit ~12; confiança mitjana) i `store | urban | inland` (101.3%, dins de l'error; confiança baixa).
+       - **Tensió alta (90–100%):** `store | mountain | coast` (99.5%), `ecommerce | urban | inland` (97.1%) i `ecommerce | mountain | inland` (92.6%); confiança baixa-mitjana.
+       - **Sobrestoc clar:** `ecommerce | electric | metro` (181 d'estoc vs 106 de demanda; confiança alta).
+       - Es recomana valorar la redistribució d'estoc entre sèries i revisar les vendes reals a mitjan mes; no són ordres, són orientacions sobre dades sintètiques.
 - **On es pot vore?:**
   - Quadern de prova i previsió: `notebooks/05_prova_final_i_previsio.ipynb` (24 cel·les amb taules, diagnòstics i arxius desats).
   - Quadern de visualització i XAI: `notebooks/05_visualitzacio_xai_i_previsio.ipynb` (28 cel·les amb 8 gràfiques d'evidència a 120 DPI).

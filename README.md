@@ -6,10 +6,10 @@
 | ------- | --------------- | --------------------------|
 | 1       | Curs 2026-2027  | CP1 completat             |
 | 2       | Curs 2026-2027  | CP2 completat             |
-| 3       | Curs 2026-2027  | Pendent                   |
-| 4       | Curs 2026-2027  | Pendent                   |
-| 5       | Curs 2026-2027  | Pendent                   |
-| 6       | Curs 2026-2027  | Pendent                   |
+| 3       | Curs 2026-2027  | Completada (model triat: `ridge_100`) |
+| 4       | Curs 2026-2027  | CP3 completat (K-Means, k=4) |
+| 5       | Curs 2026-2027  | Completada (test 2026 i previsió de juliol) |
+| 6       | Curs 2026-2027  | Pendent (CP4: dashboard, memòria i defensa) |
 
 ## Objectiu
 
@@ -36,19 +36,29 @@ equip_bicitierra/
 ## Dependències
 
 - Python 3.10+ (entorn a `.equip_biciterra_venv`)
-- pandas, numpy
+- pandas, numpy, matplotlib, seaborn
+- scikit-learn (S3–S5), shap i lime (S5, explicabilitat)
 - jupyter / ipykernel / ipython
-- matplotlib, seaborn
 
 ## Ordre d'execució
 
-1. `notebooks/01_EDA_equipo.ipynb` (Setmana 1 · CP1)
-2. `notebooks/02_preparacio_baseline.ipynb` (Setmana 2 · CP2 - Dades i Baselines)
-3. `notebooks/prova_visualitzacio.ipynb` (Setmana 2 · Diagnòstic visual complet de baselines)
-4. `notebooks/02_modelatge_baseline.ipynb` (Setmana 3 · Modelatge ML regularitzat)
-5. `notebooks/03_segmentacio.ipynb` (Setmana 4 · CP3 · Segmentació K-Means)
-6. `notebooks/02_modelatge_baseline.ipynb` (Setmana 5 · Prova final 2026)
-7. Dashboard Power BI & memòria (Setmana 6 · CP4)
+Notebooks **principals** (els que sostenen els resultats):
+
+1. `notebooks/01_EDA_equipo.ipynb` (S1 · CP1 · EDA)
+2. `notebooks/02_preparacio_baseline.ipynb` (S2 · CP2 · particions i baselines)
+3. `notebooks/prova_visualitzacio.ipynb` (S2 · diagnòstic visual de baselines)
+4. `notebooks/02_modelatge_baseline.ipynb` (S3 · Ridge amb NumPy)
+5. `notebooks/03_modelatge_sklearn.ipynb` (S3 · 182 models globals + 12 segmentats)
+6. `notebooks/03_visualitzacio_models.ipynb` (S3 · gràfics d'evidència)
+7. `notebooks/04_segmentacio_clients.ipynb` (S4 · CP3 · K-Means)
+8. `notebooks/04_visualitzacio_clusters.ipynb` (S4 · gràfics de segments)
+9. `notebooks/05_prova_final_i_previsio.ipynb` (S5 · test 2026, SHAP/LIME i juliol)
+10. `notebooks/05_visualitzacio_xai_i_previsio.ipynb` (S5 · gràfics d'evidència)
+11. Dashboard Power BI i memòria (S6 · CP4)
+
+Notebooks de **suport** (plantilles o versions anteriors, no cal executar-los per reproduir): `01_eda.ipynb`, `setmana1.ipynb`, `03_segmentacio.ipynb`.
+
+Els gràfics per a la defensa estan indicats a `evidencies/_index.md`.
 
 ## Rutes de dades
 
@@ -66,9 +76,16 @@ es documenta ací i s'adapta al notebook. No s'usen rutes absolutes locals.
 
 ## Estat del projecte
 
-- [x] S1 · CP1 — EDA i pregunta de negoci (`docs/CP1.md`, `notebooks/01_EDA_equipo.ipynb`)
-- [x] S2 · CP2 — Preparació, baselines i visualització (`docs/CP2.md`, `notebooks/02_preparacio_baseline.ipynb`, `notebooks/prova_visualitzacio.ipynb`)
-- [ ] S3 — Entrenament i comparació
-- [ ] S4 · CP3 — Segmentació i perfils
-- [ ] S5 — Prova final i previsió de juliol
+- [x] S1 · CP1 — EDA i pregunta de negoci (`docs/CP1.md`)
+- [x] S2 · CP2 — Preparació, baselines i visualització (`docs/CP2.md`)
+- [x] S3 — Entrenament i comparació de models (`docs/CP3.md`)
+- [x] S4 · CP3 — Segmentació i perfils (`docs/CP3.md`)
+- [x] S5 — Prova final 2026 i previsió de juliol (`docs/decisions.md`, D11)
 - [ ] S6 · CP4 — Dashboard, memòria i defensa
+
+## Conclusions principals
+
+- `ridge_100` bat les referències en validació 2025 (MAE 12.05) i en test 2026 (MAE 16.14, WAPE 13.53%).
+- En 2026 el model **infrapredicix** (biaix +14.3 bicis), sobretot en campanya `spring`; no s'ha reentrenat amb 2025.
+- Els 4 segments de clients (K-Means) tenen una separació modesta (silueta 0.247), però estable (ARI > 0.99).
+- La previsió de juliol és orientativa: error típic ±16 bicis.
