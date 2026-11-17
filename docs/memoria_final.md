@@ -18,6 +18,18 @@ i elecció. …
 
 Variables, tècnica, perfils, interpretació i accions. …
 
+### Dos perfils i la seua acció comercial: VIPs i Ocasionals
+
+- **VIPs Recurrents d'Alt Valor:** són el 31,8% dels clients i el 66,4% de la facturació. Gasten 2.880 € l'any, fan 8,45 comandes i van comprar fa 38 dies de mitjana.
+- **Ocasionals Estables de Tiquet Mitjà:** són el 40,4% dels clients i el 20,4% de la facturació. Gasten 698 € l'any, fan 3,63 comandes i van comprar fa 52 dies de mitjana.
+- **Què tenen en comú:** l'edat (44 i 43 anys), l'antiguitat (61 i 62 mesos) i unes devolucions baixes. Es diferencien en el volum: despesa, tiquet mitjà (391 € davant de 200 €) i comandes l'any.
+
+**Acció per als VIPs.** Fidelitzar-los amb un programa de club amb revisió anual gratuïta i novetats elèctriques abans que ningú. KPI: retenció per damunt del 92% anual.
+
+**Acció per als Ocasionals.** Apujar-los la freqüència amb correus periòdics, venda creuada d'accessoris i descompte creixent a partir de la quarta comanda. KPI: passar de 3,6 a 4,5 comandes l'any.
+
+**Què hauria de comprovar l'empresa abans d'aplicar-ho.** Provar l'acció en un grup xicotet i veure si mou el KPI. A més, hi ha clients a la frontera entre perfils: la segmentació no és l'única possible.
+
 ## 5. Proves i resultats
 
 Errors, resultats reservats, dashboard i recomanacions. …
@@ -42,6 +54,14 @@ La previsió de juliol (18 sèries) és una previsió i no un resultat: no hi ha
 - `store | electric | inland`: 45 unitats d'estoc davant d'una demanda prevista de 57,2. Cal moure estoc d'una altra regió cap a eixa botiga abans de juliol.
 - `ecommerce | mountain | inland`: 117 d'estoc davant de 108,3 de demanda (92,6%). Com és el canal en línia, no una botiga, caldria reforçar l'estoc disponible per a la venda en línia d'eixa regió des d'una altra regió.
 
+Els moviments d'estoc han de ser de la mateixa línia de producte, perquè una falta de muntanya no es cobreix amb bicicletes urbanes. Segons el marge (estoc menys demanda prevista):
+- `store | electric | inland` (falten uns 12): moure estoc elèctric de `ecommerce | electric | metro`, que té uns 75 de marge.
+- `store | mountain | metro` (falten uns 26): moure estoc de muntanya de `ecommerce | mountain | metro` o `ecommerce | mountain | coast`, amb uns 52 i 51 de marge.
+- `store | urban | inland` (falta 1,5): cobrir-ho amb `store | urban | coast`, que té uns 65 de marge.
+- Les sèries `ecommerce` d'`inland` en alerta (`mountain` i `urban`) tenen poc marge: reforçar-les amb les de `coast` i `metro` de la mateixa línia.
+
+Abans de moure res, l'empresa hauria de comprovar que es pot traslladar estoc entre el canal en línia i la botiga, i quant costa i quant tarda.
+
 Proposem també avisar abans: en comptes d'esperar al 90% de tensió, posar l'alerta a partir del 85%. El motiu és que el model fa un error mitjà d'unes 16 bicicletes (WAPE del 13,5%) i en la prova de 2026 es va quedar curt de mitjana en 14 unitats; amb eixe marge, una sèrie al 90% pot acabar en ruptura. Amb el 85% entrarien quatre sèries més: `store | mountain | inland` (85,7%), `store | electric | metro` (86,4%), `ecommerce | electric | coast` (87,5%) i `ecommerce | electric | inland` (88,0%). **Confiança: mitjana.** Les sèries en ruptura segura (per exemple, 127% en `store | electric | inland`) són fiables encara que el model s'equivoque; les que estan prop del 90–100% depenen de l'error del model.
 
 **Recomanació de campanya.** En la prova de 2026 l'error amb campanya de primavera va ser de 26,1 unitats, quasi el doble que sense campanya (14,7), i el model va predir per davall de les vendes reals (+26,1 de mitjana amb campanya i +12,6 sense). En la validació de 2025, les 10 files amb campanya d'estiu també es van quedar curtes (+10,6 de mitjana). En juliol hi ha campanya d'estiu en 16 de les 18 sèries. Proposem dues accions:
@@ -53,6 +73,13 @@ Proposem també avisar abans: en comptes d'esperar al 90% de tensió, posar l'al
 ## 6. Límits i millores
 
 Què no es pot concloure, riscos i següents passos. …
+
+- Les dades són sintètiques i el que aprén el model és una relació, no una causa.
+- Juliol és una previsió, sense venda real: no tenim cap mètrica per a eixe mes. La prova de 2026 va de gener a juny i no cobreix l'estiu.
+- Quasi totes les sèries tenen campanya (16 de 18), així que no podem separar-ne l'efecte.
+- Clients i vendes no es poden unir, així que no sabem quant de la previsió ve de cada perfil.
+- Amb només 18 sèries, les tendències (ruptures a `store`, alertes a `inland`) són pistes i no proves.
+- La segmentació no és única i la silueta és moderada (0,247).
 
 ## 7. Repartiment del treball
 
