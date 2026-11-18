@@ -4,8 +4,8 @@
 
 BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construït (a) una previsió mensual de `sales_units` per canal, línia de producte i regió, i (b) una segmentació de 2.000 clients amb accions per perfil.
 
-- **Predicció:** el model `Ridge(alpha=100)` redueix l'error en test 2026 un 24% respecte al mateix mes de l'any anterior i un 40% respecte a la mitjana històrica (MAE 16.14, WAPE 13.53%).
-- **Segmentació:** 4 perfils (VIPs recurrents, ocasionals estables, freqüents amb alta devolució, inactius). Els VIPs són el 31.9% dels clients i generen el 66.4% de la facturació.
+- **Predicció:** el model `Ridge(alpha=100)` redueix l'error en test 2026 un 24% respecte al mateix mes de l'any anterior i un 40% respecte a la mitjana històrica (MAE 16,14, WAPE 13,53%).
+- **Segmentació:** 4 perfils (VIPs recurrents, ocasionals estables, freqüents amb alta devolució, inactius). Els VIPs són el 31,9% dels clients i generen el 66,4% de la facturació.
 - **Valor:** una previsió orientativa per a juliol amb alertes d'estoc i un pla comercial per perfil. És orientativa: l'error típic és de ±16 bicis per sèrie i mes.
 
 ## 2. Dades i flux de treball
@@ -21,18 +21,18 @@ BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construï
 - **Particions:** entrenament 2022–2024, validació 2025, test reservat gener–juny 2026 (108 files), previsió juliol 2026.
 - **Mètriques:** MAE (unitats) i WAPE (%).
 - **Models:** referències (`group_mean`, `seasonal_lag12`, baseline amb tendència i límit d'estoc), 182 models globals i 12 segmentats amb 9 famílies i 5 subconjunts de variables.
-- **Elecció:** `ridge_100` (validació: MAE 12.05, WAPE 11.61%). Els models lineals regularitzats superen els arbres perquè la relació amb `lag_1` i `lag_12` és contínua i additiva. El Ridge segmentat per producte era millor en validació (MAE 11.36), però vam mantindre el global com a model canònic del flux principal, per consistència amb la plantilla de la Setmana 5, i vam deixar el segmentat com a troballa avançada. Aquesta elecció es va fer abans de mirar el test.
+- **Elecció:** `ridge_100` (validació: MAE 12,05, WAPE 11,61%). Els models lineals regularitzats superen els arbres perquè la relació amb `lag_1` i `lag_12` és contínua i additiva. El Ridge segmentat per producte era millor en validació (MAE 11,36), però vam mantindre el global com a model canònic del flux principal, per consistència amb la plantilla de la Setmana 5, i vam deixar el segmentat com a troballa avançada. Aquesta elecció es va fer abans de mirar el test.
 - **Transparència sobre el test 2026:** el test de gener–juny de 2026 es va executar una sola vegada, el 21-10. El model es va triar només amb dades fins a 2025 (entrenament 2022–2024 i validació 2025) i no es va reentrenar ni canviar després de veure el test. La comparació amb el segmentat en test (16,36 contra 16,14) és posterior i només confirma l'elecció; no la va decidir.
 
 ## 4. Segmentació
 
 - **Variables:** RFM i comportament (recència, freqüència, despesa anual, devolucions); excloses les identificacions i la data de tall. `annual_spend` i `avg_order_value` no es posen junts per no comptar dues vegades el factor econòmic.
-- **Tècnica:** K-Means amb `StandardScaler`, k=4 (colze d'inèrcia, silueta 0.247). Estabilitat amb 5 llavors (ARI > 0.99). DBSCAN es va provar com a contrast.
+- **Tècnica:** K-Means amb `StandardScaler`, k=4 (colze d'inèrcia, silueta 0,247). Estabilitat amb 5 llavors (ARI > 0,99). DBSCAN es va provar com a contrast.
 - **Perfils i accions:**
-  - **VIPs recurrents** (31.9% clients, 66.4% facturació) → programa Club VIP.
-  - **Ocasionals estables** (40.4%, 20.4%) → venda creuada d'accessoris.
-  - **Freqüents amb alta devolució** (16.0%, 7.9%; 30% de devolucions) → guia de talles i assessoria pre-venda.
-  - **Inactius** (11.8%, 5.3%; ~248 dies sense comprar) → campanya de recuperació amb revisió gratuïta.
+  - **VIPs recurrents** (31,9% clients, 66,4% facturació) → programa Club VIP.
+  - **Ocasionals estables** (40,4%, 20,4%) → venda creuada d'accessoris.
+  - **Freqüents amb alta devolució** (16,0%, 7,9%; 30% de devolucions) → guia de talles i assessoria pre-venda.
+  - **Inactius** (11,8%, 5,3%; ~248 dies sense comprar) → campanya de recuperació amb revisió gratuïta.
 - **Lectura honesta:** la silueta és modesta; els perfils són orientatius, no fronteres netes.
 
 ### Dos perfils i la seua acció comercial: VIPs i Ocasionals
@@ -49,8 +49,8 @@ BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construï
 
 ## 5. Proves i resultats
 
-- **Test 2026 (una sola avaluació, model congelat):** MAE 16.14, WAPE 13.53%, R² 0.834 (validació: 12.05, 11.61%, 0.875). Millor que `seasonal_lag12` (21.24) i `group_mean` (26.93).
-- **Explicabilitat:** SHAP destaca `stock_units`, `lag_1` i `lag_12`; LIME té fidelitat local moderada (~0.46). Són lectures del model, no causals.
+- **Test 2026 (una sola avaluació, model congelat):** MAE 16,14, WAPE 13,53%, R² 0,834 (validació: 12,05, 11,61%, 0,875). Millor que `seasonal_lag12` (21,24) i `group_mean` (26,93).
+- **Explicabilitat:** SHAP destaca `stock_units`, `lag_1` i `lag_12`; LIME té fidelitat local moderada (~0,46). Són lectures del model, no causals.
 - **Previsió de juliol:** 2.398 bicis de vendes previstes (demanda 2.438 vs estoc 2.951). Tres sèries per damunt del 100% d'estoc (`store|mountain|metro` amb confiança mitjana-alta) i un sobrestoc clar (`ecommerce|electric|metro`). Detall i confiança a `notebooks/05_*`.
 
 ### Anàlisi de dos casos d'error en la prova de 2026
