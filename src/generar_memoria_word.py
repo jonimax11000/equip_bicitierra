@@ -622,7 +622,7 @@ def build_section_1(doc):
         doc,
         ASSETS_DIR / "diagrama_arquitectura_pipeline.png",
         "Il·lustració 1. Arquitectura general del flux de dades i dues branques independents de BiciTierra Market.",
-        width_cm=15.6,
+        width_cm=14.0,
     )
 
 
@@ -785,14 +785,14 @@ def build_section_3(doc):
             ["SVR / Lineal Av.", "SVR (linear, C=10) / Ridge", "S4_enginyeria", "11,63", "11,20%", "15,95", "0,883"],
             ["★ Ridge Segmentat", "3 Models Ridge(alpha=10) per producte", "S3_cicl_inter", "11,36", "10,95%", "15,82", "0,885"],
         ],
-        col_widths_cm=[2.6, 5.5, 2.3, 1.3, 1.7, 1.5, 1.6],
-        font_size=7.8,
+        col_widths_cm=[2.5, 5.9, 2.2, 1.2, 1.6, 1.4, 1.7],
+        font_size=7.6,
         align_cols=[
             WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT,
             WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT,
         ],
         highlight_rows={7},
-        cell_pad=(38, 38, 65, 65),
+        cell_pad=(35, 35, 50, 50),
     )
     add_figure(
         doc,
@@ -879,15 +879,15 @@ def build_section_4(doc):
             ["Freqüents alta dev.", "319", "16,0%", "7,9%", "686 €", "4,87", "148 €", "56,2 d", "30,0%", "Guia de talles i assessoria"],
             ["Inactius", "237", "11,8%", "5,3%", "616 €", "2,65", "220 €", "248,4 d", "2,0%", "Recuperació amb revisió gratuïta"],
         ],
-        col_widths_cm=[2.7, 1.1, 1.1, 1.2, 1.5, 1.0, 1.1, 1.4, 1.1, 4.3],
-        font_size=7.6,
+        col_widths_cm=[3.0, 1.05, 1.05, 1.15, 1.4, 0.95, 1.05, 1.35, 1.0, 4.5],
+        font_size=7.4,
         align_cols=[
             WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT,
             WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT,
             WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.LEFT,
         ],
         highlight_rows={0},
-        cell_pad=(42, 42, 48, 48),
+        cell_pad=(38, 38, 38, 38),
     )
     add_body(
         doc,
