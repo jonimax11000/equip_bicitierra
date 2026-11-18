@@ -51,7 +51,7 @@ BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construï
 
 - **Test 2026 (una sola avaluació, model congelat):** MAE 16,14, WAPE 13,53%, R² 0,834 (validació: 12,05, 11,61%, 0,875). Millor que `seasonal_lag12` (21,24) i `group_mean` (26,93).
 - **Explicabilitat:** SHAP destaca `stock_units`, `lag_1` i `lag_12`; LIME té fidelitat local moderada (~0,46). Són lectures del model, no causals.
-- **Previsió de juliol:** 2.398 bicis de vendes previstes (demanda 2.438 vs estoc 2.951). Tres sèries per damunt del 100% d'estoc (`store|mountain|metro` amb confiança mitjana-alta) i un sobrestoc clar (`ecommerce|electric|metro`). Detall i confiança a `notebooks/05_*`.
+- **Previsió de juliol:** 2.398 bicis de vendes previstes (demanda 2.438 vs estoc 2.951). Tres sèries per damunt del 100% d'estoc (`store|mountain|metro` amb confiança mitjana-alta) i un sobrestoc clar (`ecommerce|electric|metro`). Detall i confiança a `notebooks/05_prova_final_i_previsio.ipynb` i `notebooks/05_visualitzacio_xai_i_previsio.ipynb`.
 
 ### Anàlisi de dos casos d'error en la prova de 2026
 
