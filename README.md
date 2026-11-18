@@ -55,7 +55,7 @@ Notebooks **principals** (els que sostenen els resultats):
 9. `notebooks/05_prova_final_i_previsio.ipynb` (S5 · test 2026, SHAP/LIME i juliol)
 10. `notebooks/05_visualitzacio_xai_i_previsio.ipynb` (S5 · gràfics d'evidència)
 11. Dashboard Power BI (S6 · CP4): `evidencies/BiciTierra_Informe.pbix`, amb les captures a `evidencies/` i les taules de dades a `data/derived/`
-12. Memòria final: `docs/memoria_final.md`
+12. Memòria final: `docs/memoria.md`
 
 Notebooks de **suport** (plantilles o versions anteriors, no cal executar-los per reproduir): `01_eda.ipynb`, `setmana1.ipynb`, `03_segmentacio.ipynb`.
 
