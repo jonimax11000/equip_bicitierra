@@ -306,4 +306,4 @@ done
 
 * **Una celda tarda o da error:** no depurar delante del tribunal. Enseñar la salida guardada o el CSV que genera en `data/derived/`.
 * **El kernel no arranca:** abrir directamente `s3_model_seleccionat.json`, `s5_comparativa_test_2026.csv` y `s5_previsio_juliol_2026.csv`, y las gráficas de `evidencies/`.
-* **Power BI no abre:** diapositivas 16 y 17 del deck (capturas del informe antiguo; las cifras de julio buenas están en la diapositiva 12 y en `s5_previsio_juliol_2026.csv`).
+* **Power BI no abre:** diapositivas 16 y 17 del deck (capturas de `BiciTierra_Informe_2026`, también en `evidencies/s6_informe2026_pagina_1.png` y `_2.png`).
