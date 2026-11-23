@@ -10,7 +10,7 @@ BiciTierra vende bicicletas en tienda y online, y cada mes tiene que decidir cu�
 
 Hemos hecho dos cosas. Primero, una previsión mensual de ventas por canal, línea de producto y región. Segundo, una segmentación de 2.000 clientes en 4 perfiles, con una acción comercial para cada uno.
 
-La cifra que me quedaría: nuestro modelo se equivoca de media unas 16 bicis por serie y mes, un 13,5 % de las ventas, y mejora un 24 % al método simple de copiar el mismo mes del año pasado.
+La cifra que me quedaría: nuestro modelo se equivoca de media unas 14,4 bicis por serie y mes en la prueba de 2026, un 12,1 % de las ventas, y mejora un 32,2 % al método simple de copiar el mismo mes del año pasado.
 
 ## 2. Datos (1 min) · JONATHAN
 
@@ -24,15 +24,15 @@ Una regla importante: al modelo solo le damos lo que se sabe antes de empezar el
 
 Primero fijamos dos referencias sencillas: la media histórica de cada serie y el mismo mes del año anterior. Ese segundo método capta la estacionalidad, pero no sabe nada de descuentos ni campañas. Es el mejor de los dos.
 
-Después probamos unos 180 modelos. Entrenamos con 2022 a 2024 y comparamos con 2025. Ganó un modelo lineal, `ridge_100`, mejor incluso que los árboles, porque la relación con el mes anterior y con el mismo mes del año pasado es continua y aditiva.
+Después probamos 187 modelos globales y 14 segmentados. Dividimos el bloque 2022–2025 (864 filas) con `train_test_split` 80/20 estratificado por serie (`random_state=42`): 691 filas para entrenar y 173 para test interno. Aplicando la regla de elegir un modelo lineal interpretable con el menor RMSE, ganó `Ridge (alpha=200)` sobre `S5_top_correlacio` (MAE 9,71, WAPE 10,0 %, RMSE 13,17), mejor incluso que los árboles porque la relación con `stock_units`, `lag_1` y `lag_12` es continua y aditiva.
 
-Había un Ridge segmentado por producto que en validación era algo mejor. Elegimos el global por consistencia con la plantilla de la semana 5, y lo decidimos antes de mirar el test. El test solo lo confirmó.
+Había un Ridge segmentado por producto (`alpha=50`) con MAE algo más bajo (9,55), pero el bootstrap mensual demostró que la diferencia no es significativa (el intervalo de confianza incluye el 0), así que mantuvimos el modelo único por simplicidad antes de mirar 2026.
 
-El test fue enero a junio de 2026, lo miramos una sola vez. El error subió: MAE 16,14 frente a 12,05 en validación, y WAPE 13,5 % frente a 11,6 %. No cambiamos el modelo: lo explicamos. Las ventas de 2026 fueron un 14,8 % más altas y el modelo, entrenado con datos anteriores, se quedó corto de media unas 14 bicis. Aun así, mejora al mismo mes del año pasado (21,24) y a la media (26,93).
+La prueba de 2026 (enero a junio, 108 filas) la miramos una sola vez. El error subió frente al test interno: MAE 14,40 frente a 9,71, y WAPE 12,1 % frente a 10,0 %. No cambiamos el modelo: lo explicamos. Las ventas medias de 2026 subieron a 119,2 bicis frente a 100,6 en entrenamiento y el modelo se quedó corto de media unas 11,5 bicis. Aun así, mejora claramente al mismo mes del año pasado (21,24) y a la media de grupo (25,79).
 
-Qué significa el 16: de media, en cada serie y mes, el modelo se equivoca en unas 16 bicis. El WAPE es ese mismo error en proporción a las ventas totales.
+Qué significa el 14,4: de media, en cada serie y mes, el modelo se equivoca en unas 14 bicis. El WAPE es ese mismo error en proporción a las ventas totales.
 
-Miramos dos de los peores errores. En `ecommerce | urban | metro`, en abril, el modelo predijo 230 y se vendieron 328. En `ecommerce | mountain | metro`, en febrero, predijo 115 y se vendieron 158, sin campaña. En ambos casos el modelo se quedó pegado a los meses anteriores. No podemos decir que la campaña sea la causa, solo que encaja.
+Miramos dos de los peores errores. En `ecommerce | urban | metro`, en abril, el modelo predijo 232,1 y se vendieron 328. En `ecommerce | mountain | metro`, en febrero, predijo 119,1 y se vendieron 158, sin campaña. En ambos casos el modelo se quedó pegado al nivel de los meses anteriores. No podemos decir que la campaña sea la causa, solo que encaja.
 
 ## 4. Segmentos (1,5 min) · MANUEL
 
@@ -53,14 +53,14 @@ Página 2, lo más interesante: perfiles de clientes, ingresos por línea de pro
 
 ## 6. Decisiones (1 min) · MANUEL
 
-**Stock.** En julio hay stock de sobra en total (2.951 frente a 2.438 de demanda prevista), así que no hay que comprar, hay que mover. Y siempre dentro de la misma línea de producto. Por ejemplo, a `store | electric | inland`, que está en ruptura segura, le faltan unas 12 bicis y se las damos de `ecommerce | electric | metro`, que tiene unas 75 de margen. A `ecommerce | mountain | inland`, en alerta crítica, la reforzamos con muntanya de `coast` o `metro`. Proponemos además avisar a partir del 85 % de stock en vez del 90 %, porque el modelo se equivoca unas 16 bicis. Confianza media.
+**Stock.** Para julio reentrenamos el modelo elegido con todo el histórico conocido hasta junio de 2026 (972 filas). En julio hay stock de sobra en total (2.951 frente a 2.513,1 de demanda estimada, 2.467 censadas), así que no hay que comprar en global, hay que mover entre series y siempre dentro de la misma línea de producto. Por ejemplo, a `store | electric | inland` (tensión 139,1 %) le faltan unas 18 bicis y se las podemos dar desde `ecommerce | electric | metro`, que tiene unas 66 de margen; y a `store | mountain | metro` (tensión 126,0 %) le faltan unas 28, que cubrimos con montaña de `coast` o `metro`. Proponemos además vigilar a partir del 85 % de stock en vez del 90 %, porque el error medio ronda las 14 bicis. Confianza media.
 
-**Campaña.** En julio hay campaña en 16 de las 18 series, y con campaña el modelo se equivoca casi el doble (26,1 frente a 14,7). Hay que tratar la previsión como un mínimo, bajar la alerta de stock hasta el 80 % en verano y anotar cuántas ventas extra produce cada campaña para que el modelo aprenda cuánto pesa. Confianza media-baja, y el test no incluye ningún verano.
+**Campaña.** En julio hay campaña de verano en 16 de las 18 series, y en la prueba de 2026 con campaña `spring` el modelo se equivocó casi el doble (22,7 frente a 13,2). Hay que tratar la previsión como un mínimo orientativo y anotar cuántas ventas extra produce cada campaña para que el modelo aprenda cuánto pesa. Confianza media-baja, porque la prueba de 2026 no incluye ningún verano.
 
 ## 7. Límites y cierre (1 min) · LOS DOS (Jonathan límites de modelo y datos, Manuel siguiente paso y recomendación final)
 
 Los datos son sintéticos y las relaciones que aprende el modelo no son causas. Cuando se agota el stock, la venta registrada se recorta y no es la demanda real, y el modelo aprende de esos datos recortados. Casi todas las series tienen campaña, así que no se puede separar su efecto. Y con solo 18 series, las tendencias son pistas, no pruebas.
 
-Lo siguiente que haríamos: reentrenar con 2025 y 2026 para que el modelo capte el nivel más alto de ventas de este año.
+Lo siguiente que haríamos: añadir un término de tendencia o intensidad de campaña y modelar la demanda no censurada para evitar el sesgo en los picos.
 
 Recomendación final: mover stock antes de julio, y no fiarse de la previsión en las series con campaña.

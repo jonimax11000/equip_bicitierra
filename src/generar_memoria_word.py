@@ -9,7 +9,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn, nsdecls
 
-OUT_DOCX = Path("docs/Memoria_Final_BiciTierra.docx")
+OUT_DOCX = Path("docs/Memoria_BiciTierra_Manuel_Jonathan.docx")
 ASSETS_DIR = Path("evidencies/memoria_assets")
 EVID_DIR = Path("evidencies")
 
