@@ -133,12 +133,12 @@ Frase de paso: «Ahora os lo enseñamos funcionando».
 
 ## 8. Ejecución en directo (10 min) · LOS DOS
 
-Kernel de `.equip_biciterra_venv` arrancado y notebooks ejecutados antes de entrar; en directo solo se relanzan las celdas clave y se enseñan los ficheros que generan. Si algo falla, se usan las capturas del deck.
+Kernel de `.equip_biciterra_venv` arrancado y notebooks ejecutados antes de entrar; en directo solo se relanzan las celdas clave y se enseñan los ficheros que generan. Si algo falla, se usan las capturas del deck. Qué decir en cada celda: `docs/guia_estudi_defensa.md`, apartado 6.
 
 | Min | Quién | Qué se abre | Qué se enseña |
 | :-- | :-- | :-- | :-- |
-| 0–3 | Jonathan | `notebooks/03_modelatge_sklearn.ipynb` | Celda 2: split 80/20 estratificado (691/173). Celda 24: regla de selección → `Ridge (alpha=200)`. Resultado en `data/derived/s3_model_seleccionat.json`. |
-| 3–6 | Jonathan | `notebooks/05_prova_final_i_previsio.ipynb` | Celda 6: prueba 2026 una sola vez (MAE 14,40). Celdas 13–14: SHAP. Celda 20: reentreno con 972 filas y previsión de julio en `s5_previsio_juliol_2026.csv`. |
+| 0–3 | Jonathan | `notebooks/03_modelatge_sklearn.ipynb` | Celda 5: split 80/20 estratificado (691/173). Celda 24: regla de selección → `Ridge (alpha=200)`. Resultado en `data/derived/s3_model_seleccionat.json`. |
+| 3–6 | Jonathan | `notebooks/05_prova_final_i_previsio.ipynb` | Celda 6: prueba 2026 una sola vez (MAE 14,40). Celdas 14–15: SHAP; celda 16: LIME. Celda 20: reentreno con 972 filas y previsión de julio en `s5_previsio_juliol_2026.csv`. |
 | 6–7,5 | Manuel | `notebooks/04_segmentacio_clients.ipynb` | Nulos de `annual_spend`, codo y silueta, k=4, ARI entre semillas y DBSCAN. |
 | 7,5–10 | Manuel | Power BI (`evidencies/BiciTierra_Informe.pbix`) | Pulsar *Actualizar* y recorrer las dos páginas. |
 

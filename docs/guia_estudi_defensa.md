@@ -1,6 +1,6 @@
 # Guía de Estudio y Preparación de Defensa — BiciTierra Market
 
-> **Qué es este documento:** No es la memoria formal ni el guion de la defensa (10 min de exposición + 10 min de ejecución). Es vuestra **chuleta maestra de estudio y auditoría técnica**: resume todo el proyecto, indica **qué archivo exacto demuestra cada afirmación**, en **qué orden se ejecutan los notebooks** para reproducirlo todo desde cero, y cómo responder a **20 preguntas de un tribunal exigente** que no se fía de que el trabajo sea vuestro.
+> **Qué es este documento:** No es la memoria formal ni el guion de la defensa (10 min de exposición + 10 min de ejecución). Es vuestra **chuleta maestra de estudio y auditoría técnica**: resume todo el proyecto, indica **qué archivo exacto demuestra cada afirmación**, en **qué orden se ejecutan los notebooks** para reproducirlo todo desde cero, y cómo responder a **21 preguntas de un tribunal exigente** que no se fía de que el trabajo sea vuestro.
 
 ---
 
@@ -126,26 +126,26 @@ done
 
 ---
 
-## 4. Interrogatorio del Profesor Escéptico (20 Preguntas Difíciles y Cómo Responderlas)
+## 4. Interrogatorio del Profesor Escéptico (21 Preguntas Difíciles y Cómo Responderlas)
 
 ### Pregunta 1: «En `data/derived/particions.csv` pone 2021–2024 / 2025 / 2026, pero en `03_modelatge_sklearn.ipynb` usáis `train_test_split` 80/20. ¿Os habéis hecho un lío o lo ha generado una IA sin mirar?»
 * **Respuesta:** No es un error. En Semana 2 (`02_preparacio_baseline.ipynb`, `CP2.md`) aplicamos una partición temporal estricta `2022–2024` / `2025` y dejamos `particions.csv` y `CP2` intactos como registro histórico. A partir de Semana 3 (`D12` en [decisions.md](decisions.md)), siguiendo vuestra indicación de usar `train_test_split` con semilla fija `random_state=42` en `scikit-learn`, pasamos al split 80/20 estratificado sobre `2022–2025` (691/173 filas), dejando `2026` (108 filas) reservado para S5.
-* **Dónde se ve:** `docs/decisions.md` (D2 vs D12), `notebooks/02_preparacio_baseline.ipynb` vs `notebooks/03_modelatge_sklearn.ipynb` celda 2.
+* **Dónde se ve:** `docs/decisions.md` (D2 vs D12), `notebooks/02_preparacio_baseline.ipynb` vs `notebooks/03_modelatge_sklearn.ipynb` celda 5.
 
 ### Pregunta 2: «La fórmula de clase era `train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)`. ¿Por qué en vuestro código pone `stratify=pool['serie']`?»
 * **Respuesta:** Porque en un problema de **regresión** con una variable objetivo continua (`sales_units`, con cientos de valores distintos y muchos con una sola aparición), `stratify=y` en `scikit-learn` lanza un `ValueError` ("The least populated class in y has only 1 member"). Estratificar por `pool['serie']` (`channel|product_line|region`, 18 grupos equilibrados de 48 meses cada uno en `2022–2025`) es lo más correcto técnicamente porque garantiza que todas las tiendas, canales y productos estén representados exactamente al 80/20.
-* **Dónde se ve:** `notebooks/03_modelatge_sklearn.ipynb` celda 2 y `docs/CP3.md` apartado 1.
+* **Dónde se ve:** `notebooks/03_modelatge_sklearn.ipynb` celda 5 y `docs/CP3.md` apartado 1.
 
 ### Pregunta 3: «Si hacéis un split aleatorio en `2022–2025`, ¿no estáis mezclando pasado y futuro? ¿No hay data leakage ahí?»
 * **Respuesta honesta:** Sí, dentro del bloque `2022–2025` el split aleatorio mezcla meses de distintos años (por ejemplo, puede entrenar con diciembre 2025 y evaluar abril 2025), por eso es una partición interna de comparación de modelos pedida para el ejercicio con `scikit-learn`. Aun así, controlamos tres cosas para evitar trampas: (1) `lag_1` y `lag_12` se calculan antes respetando el orden temporal estricto de cada serie, (2) ninguna variable post-mes (`revenue`, `stockout`, etc.) entra al modelo, y (3) la prueba verdaderamente futura y aislada es `prova_2026` (`2026-01..2026-06`), que **no entra en el pool** ni se toca hasta S5.
 
 ### Pregunta 4: «¿Por qué excluís el año 2021 de los modelos de `scikit-learn`?»
 * **Respuesta:** Tres motivos: (1) el predictor `lag_12` necesita mirar 12 meses atrás, y como el dataset empieza en `2021-01`, las **216 filas de 2021** tienen `lag_12 = NaN`; (2) no rellenamos esos `NaN` con `0` (`null ≠ 0`) ni con medianas inventadas en un predictor clave; y (3) 2021 no se desperdicia: aporta los valores reales de `lag_12` para todo el año 2022, y además en CP2 (`D6`) vimos que 2021 era un año atípico de arranque.
-* **Dónde se ve:** `notebooks/03_modelatge_sklearn.ipynb` celda 4 y `docs/CP2.md` apartado 2.
+* **Dónde se ve:** `notebooks/03_modelatge_sklearn.ipynb` celda 5 y `docs/CP2.md` apartado 2.
 
 ### Pregunta 5: «Vuestro CSV `s3_comparativa_sklearn_completa.csv` dice que el mejor MAE es `Poly Grau 2 + Ridge(100)` (`9,686`). ¿Por qué elegisteis `Ridge (alpha=200)` (`9,711`) y no ese, ni tampoco el segmentado por producto (`9,552`)?»
 * **Respuesta:** Por una regla explícita y transparente definida en la celda 24 de `03_modelatge_sklearn.ipynb`: entre los modelos **lineales directamente interpretables** (`Ridge`, `Lasso`, `ElasticNet`, `Lineal OLS`) que estén dentro de un margen de `+0,10` bicis respecto al mínimo nominal, elegimos el de **menor RMSE** (penaliza errores grandes). `Ridge (alpha=200)` está a solo `+0,025` bicis de MAE del polinómico (`9,711` vs `9,686`), tiene **el RMSE más bajo de los 187 modelos (`13,173` vs `13,575`)** y mantiene interpretación directa de los coeficientes y SHAP. Respecto al segmentado (`9,552`), nuestro bootstrap mensual (`s3_grafic13`) dio `IC95% = [-0,53, +0,96]`, que incluye el 0: mantener 3 modelos en vez de 1 no aporta mejora estadísticamente significativa.
-* **Dónde se ve:** `data/derived/s3_model_seleccionat.json`, `notebooks/03_modelatge_sklearn.ipynb` celda 24, `evidencies/s3_grafic13_bootstrap_mae.png`.
+* **Dónde se ve:** `data/derived/s3_model_seleccionat.json`, `notebooks/03_modelatge_sklearn.ipynb` celda 54, `evidencies/s3_grafic13_bootstrap_mae.png`.
 
 ### Pregunta 6: «SHAP dice que `stock_units` es la variable más importante (`10,52`). ¿Significa eso que si lleno la tienda de bicis venderé más?»
 * **Respuesta:** Rotundamente no. Tanto SHAP como los coeficientes de `Ridge` explican **qué variables usa el modelo**, no causalidad física. La empresa planifica `stock_units` antes del mes precisamente en función de la demanda que espera tener: cuando espera vender mucho (verano, metro), envía más stock al almacén; además, el stock físico actúa como techo cuando hay rotura. Por eso `stock_units` correlaciona fuertemente (`r = 0,897`) con `sales_units`.
@@ -193,7 +193,7 @@ done
 
 ### Pregunta 18: «En XAI sacáis SHAP y LIME. Si LIME os da `R² = 0,660`, ¿por qué decís que no hay que fiarse a ciegas?»
 * **Respuesta:** Porque LIME ajusta un modelo lineal sustituto aproximado perturbando aleatoriamente un vecindario alrededor de un punto concreto (`2026-04 ecommerce urban metro`), por lo que tiene variabilidad estocástica y solo explica el 66% de la varianza local (`R² = 0,660`), además de discretizar variables continuas en umbrales (`stock_units > 0.58`). En cambio, con `Ridge`, **SHAP (`LinearExplainer`) es exacto y determinista** (error de aditividad `0,00000000` respecto a la suma sobre `expected_value = 102,72`).
-* **Dónde se ve:** `notebooks/05_prova_final_i_previsio.ipynb` celdas 13–16 y `notebooks/05_visualitzacio_xai_i_previsio.ipynb` celda 23.
+* **Dónde se ve:** `notebooks/05_prova_final_i_previsio.ipynb` celdas 14–16 y `notebooks/05_visualitzacio_xai_i_previsio.ipynb` celda 23.
 
 ### Pregunta 19: «En vuestra previsión de julio decís que faltan ~18 bicis en `store|electric|inland` y ~28 en `store|mountain|metro`. ¿Cómo sabéis que esa previsión es buena si no hay datos de julio?»
 * **Respuesta:** No podemos validarla cuantitativamente porque julio aún no ha ocurrido; lo declaramos explícitamente como **orientación** y no como certeza. Acompañamos la predicción de su error histórico reciente (**MAE 14,40 bicis** en `prova_2026`) y advertimos de dos riesgos: (1) hubo un sesgo positivo de `+11,45` en 2026 y (2) 16 de las 18 series tienen campaña `summer` en julio mientras el semestre de prueba `2026-01..06` no incluye verano (y en `spring` el error subió a `22,72`). Por eso proponemos vigilar rupturas ya desde el **85% de tensión** y mover stock solo dentro de la **misma línea de bicicleta**.
@@ -217,9 +217,94 @@ done
    * Julio 2026 (reentrenado 972 filas): **2.467** bicis censadas (demanda **2.513,1** vs stock **2.951**), **4 rupturas** ($\ge 100\%$) y **5 alertas** ($\ge 90\%$).
    * Segmentación K-Means `k=4`: silueta **0,247**, ARI **>0,993**, VIPs **31,9% clientes = 66,4% facturación**.
 2. **Tener abiertas estas pestañas por si el profesor pide pruebas en directo:**
-   * `notebooks/03_modelatge_sklearn.ipynb` (celdas 2, 17, 24, 32).
+   * `notebooks/03_modelatge_sklearn.ipynb` (celdas 5, 17, 24, 32).
    * `notebooks/05_prova_final_i_previsio.ipynb` (celdas 2, 6, 9, 15, 20, 22).
    * `notebooks/04_segmentacio_clients.ipynb` (celdas de nulos `annual_spend`, codo/silueta `k=4`, ARI y DBSCAN).
    * `evidencies/_index.md` + las 13 gráficas clave para señalar rápido.
 3. **Recordar actualizar Power BI (`.pbix`)**: pulsar *Actualizar* para que la tarjeta de julio refleje las `2.467` bicis y las 4 rupturas / 5 alertas nuevas de `prevision_julio`.
 
+
+---
+
+## 6. Ejecución en Directo: Qué Hace Cada Notebook y Qué Decir (10 min)
+
+> **Cómo leer los números de celda:** se cuentan desde 0 e incluyen las celdas de texto (markdown), igual que en el resto de esta guía. En Jupyter no se ven numeradas así: buscad la celda por su primera línea, que se indica entre comillas. **Antes de entrar:** kernel de `.equip_biciterra_venv` arrancado y los tres notebooks ya ejecutados de arriba abajo. En directo solo se relanzan las celdas marcadas con ▶ (tardan segundos); el resto se enseña con la salida que ya tienen.
+
+### 6.1 `notebooks/03_modelatge_sklearn.ipynb` · Jonathan · min 0–3
+
+**Para qué sirve:** es el núcleo del modelado supervisado. Parte de los datos originales, crea los retardos, divide 80/20, compara 187 modelos globales y 14 segmentados, y **congela** el modelo elegido en `data/derived/s3_model_seleccionat.json`, que es lo que lee después el notebook 05.
+
+**Lee:** `data/originals/sales_history.csv`. **Escribe:** `s3_model_seleccionat.json`, `s3_comparativa_sklearn_completa.csv`, `s3_comparativa_segmentats.csv`, `s3_corba_*.csv`, `s3_importancia_variables.csv`, `s3_prediccions_test_split_models.csv`.
+
+| Celda | Empieza por | Qué hace | Qué sale | Qué decir |
+| :-- | :-- | :-- | :-- | :-- |
+| 2 | `import warnings` | Importa librerías y carga las ventas. | `(1188, 17)` y los tipos de columna. | «Partimos del CSV original: 1.188 filas, 18 series × 66 meses.» |
+| ▶ 5 | `for lag in [1, 2, 3, 12]:` | Crea `lag_1`, `lag_12` y la media móvil **por serie** con `groupby(KEY).shift()`; quita 2021 (sin `lag_12`); separa 2026; hace `train_test_split(pool, test_size=0.2, random_state=42, stratify=pool['serie'])`. | Tabla de particiones: **691 / 173 / 108** filas. Cada serie tiene 9–10 filas en test. | «Los retardos se calculan antes del split y dentro de cada serie, así ningún mes ve el futuro de su serie. Estratificamos por serie porque `stratify=y` falla con un objetivo continuo. 2026 no entra aquí.» |
+| 7 | `# 1. Comprovem els valors nuls` | Cuenta nulos solo en variables admitidas. | `marketing_budget` 6 y `planned_discount` 8 en train. | «Los nulos no se rellenan con 0: lo hace un `SimpleImputer` con la mediana, dentro del Pipeline.» |
+| 10 | `def cap(frame, prediction):` | Define métricas y la regla `cap` (no predecir más que el stock); calcula las referencias. | `group_mean` 14,28 y `seasonal_lag12` 13,76 de MAE en el test 20 %. | «Este es el listón: cualquier modelo tiene que bajar de 13,76.» |
+| 12 | `NUM_BASE = [...]` | Compara `LabelEncoder` con One-Hot. | One-Hot gana 0,18–0,20 bicis. | «Primera herramienta descartada: LabelEncoder inventa un orden entre canales o regiones.» |
+| 17 | `def construir_variables(` | Construye los 5 subconjuntos de variables S1–S5. | S1 = 7, S2 = 22, S3 = 29, S4 = 35, S5 = 20 columnas. | «S5 se queda con las variables más correlacionadas y quita las redundantes.» |
+| 19 | `# 4.1 Funció get_mae` | Curva del árbol según `max_leaf_nodes`. | Óptimo con 33 hojas: MAE 13,16; sin podar 15,70. | «Subajuste a la izquierda, sobreajuste a la derecha.» |
+| 22 | `# 4.2 Corba d'ajust del paràmetre alpha` | Barrido de `alpha` en Ridge, Lasso y ElasticNet. | Mejor Ridge con `alpha = 200`. | «Más `alpha`, más se encogen los coeficientes; a partir de 300 empieza a subajustar.» |
+| ▶ 24 | `cataleg_models = [` | Entrena los 187 modelos globales, cada uno en su `Pipeline`, y aplica la **regla**: entre los lineales interpretables con MAE ≤ mínimo + 0,10, el de menor RMSE. Guarda el JSON. | JSON con **`Ridge (alpha=200)`, MAE 9,711, RMSE 13,173, R² 0,916**, y el mejor nominal (`Poly Grau 2 + Ridge(100)`, MAE 9,686, RMSE 13,575). | «La regla estaba escrita antes de ver el resultado. El polinómico gana por 0,025 bicis, pero tiene peor RMSE y no se puede explicar.» Abrir `data/derived/s3_model_seleccionat.json`. |
+| 25 | `# Resum del millor model de cada Família` | Mejor modelo de cada familia. | RandomForest 10,58, GradientBoosting 10,08. | «Los árboles quedan por detrás porque la relación es lineal y aditiva.» |
+| 27 | `segment_results = []` | Modelos segmentados por producto y por canal. | Mejor: 3 Ridge por producto, MAE 9,55. | «Es algo mejor, pero el bootstrap (`s3_grafic13`) da un IC95 que incluye el 0: no compensa tener 3 modelos.» |
+| 30 | `# Entrenem el model seleccionat` | Coeficientes e importancia de variables. | `stock_units` es la primera (coeficiente 12,69). | «Usar no es causar: el stock se planifica según la demanda esperada.» |
+| 32 | `test_diag = test[...]` | Los 10 peores errores del test 20 %. | Picos de junio en ecommerce urbana. | Solo si preguntan. |
+
+### 6.2 `notebooks/05_prova_final_i_previsio.ipynb` · Jonathan · min 3–6
+
+**Para qué sirve:** cargar el modelo congelado, evaluarlo **una sola vez** sobre los 6 meses de 2026, explicarlo con SHAP y LIME, y reentrenarlo con todo el histórico para la previsión oficial de julio.
+
+**Lee:** `sales_history.csv`, `sales_forecast_input.csv` y `s3_model_seleccionat.json`. **Escribe:** `s5_comparativa_test_2026.csv`, `s5_avaluacio_test_2026.csv`, `s5_shap_importancies_global.csv`, `s5_previsio_juliol_2026.csv`.
+
+| Celda | Empieza por | Qué hace | Qué sale | Qué decir |
+| :-- | :-- | :-- | :-- | :-- |
+| 2 | `import warnings` | Lee el JSON del modelo y rehace las mismas particiones (misma semilla). | «Model seleccionat a Setmana 3: Ridge (alpha=200)…» y 691 / 173 / 108 filas. | «No elegimos nada aquí: el modelo viene fijado de la semana 3.» |
+| ▶ 4 | `NUM_BASE = [...]` | Construye S5 y el `Pipeline([SimpleImputer(median), StandardScaler(), Ridge(alpha=200)])`; `.fit` **solo con las 691 filas** de train. | «Pipeline congelat … entrenat amb 691 files (80%) i 20 columnes.» | «Medianas, medias y desviaciones salen solo del train. Sobre el test y 2026 solo se hace `predict`.» |
+| ▶ 6 | `pred_tr = cap(train, ...)` | Evalúa en train, test 20 % y **prueba 2026**. | Train 10,65 · Test 9,71 · **2026: MAE 14,40, WAPE 12,08 %, R² 0,857**. Sesgo +11,45. | «No es sobreajuste: en train y test va igual. En 2026 las ventas suben a 119 bicis de media y el modelo se queda corto unas 11. No lo tocamos: lo explicamos.» |
+| 9 | `group_mean_map = ...` | Compara con las referencias en 2026. | `group_mean` 25,79 · `seasonal_lag12` 21,24 · segmentado 13,60 · **Ridge 14,40**. | «Bate un 32 % a copiar el año pasado.» Si preguntan por el 13,60: pregunta 21. |
+| 12 | `test_diag = prova_2026[...]` | Los 10 peores errores de 2026. | Abril, ecommerce urbana en metro: 328 reales frente a 232 previstas. | «7 de los 10 son de metro; coinciden con la campaña de primavera.» |
+| ▶ 14 | `scaler_model = pipe_model.named_steps['scaler']` | SHAP con `LinearExplainer`. | Valor base 102,72; aditividad exacta. | «En un modelo lineal SHAP es exacto: la suma de contribuciones da justo la predicción.» |
+| 15 | `shap_global_mean = ...` | Ranking global SHAP. | `stock_units` 10,52 · `lag_1` 7,15 · `lag_12` 6,62. | «El modelo se apoya en el stock planificado y en lo que se vendió el mes anterior y hace un año.» |
+| 16 | `explainer_lime = ...` | LIME sobre el pico de abril. | R² local 0,660. | «LIME es aproximado y aleatorio; aquí solo sirve de apoyo.» |
+| 19 | `input_juliol = pd.read_csv(` | Lee la entrada de julio y le pega `lag_1` (junio 2026) y `lag_12` (julio 2025). | 18 series con stock, retardos y campaña `summer`. | «La entrada de julio no trae ventas: solo lo que se sabe el día 1.» |
+| ▶ 20 | `# Reentrenem la mateixa arquitectura` | Reentrena el **mismo** Pipeline con las **972 filas** de 2022–2026 y predice julio. | Tabla de 18 previsiones con la tensión de stock. | «Para evaluar no podíamos tocar 2026; para predecir julio sí usamos todo lo conocido.» |
+| ▶ 22 | `total_estoc = ...` | Balance global de julio. | Stock 2.951 · demanda 2.513,1 · venta limitada por stock 2.467 · 4 rupturas y 5 alertas. | «No hay que comprar: hay que mover dentro de la misma línea.» Abrir `s5_previsio_juliol_2026.csv`. |
+| 25 | `post = prova_2026[...]` | Error por mes y por campaña. | Abril 21,67; con `spring` 22,72 frente a 13,16 sin campaña. | «Por eso en julio, con campaña en 16 de 18 series, tratamos la previsión como un mínimo.» |
+
+### 6.3 `notebooks/04_segmentacio_clients.ipynb` · Manuel · min 6–7,5
+
+**Para qué sirve:** limpiar los 2.000 clientes, escalar 5 variables de comportamiento, elegir el número de grupos, ajustar K-Means con `k = 4`, comprobar que es estable, contrastarlo con DBSCAN y exportar los segmentos para Power BI.
+
+**Lee:** `data/originals/customers.csv`. **Escribe:** `s4_customers_segmentats.csv`, `s4_perfils_clusters_resum.csv`, `s4_k_metrics_elbow_silhouette.csv`, `s4_preferencies_per_segment.csv`.
+
+| Celda | Empieza por | Qué hace | Qué sale | Qué decir |
+| :-- | :-- | :-- | :-- | :-- |
+| 2 | `import warnings` | Carga clientes. | `(2000, 14)`. | «No hay ninguna clave común con las ventas: no se pueden unir.» |
+| ▶ 5 | `# Recuperació exacta de annual_spend` | Recupera los 30 nulos con `avg_order_value × orders_last_12m`; mediana para `age` y `days_since_last_order`. | «recuperats de forma exacta: 30 -> Nuls actuals: 0». | «No inventamos: la fórmula cuadra al céntimo en todas las filas completas.» |
+| 7 | `FEATURES_CLUSTERING = [...]` | Elige 5 variables: recencia, frecuencia, gasto, devoluciones y antigüedad. | Rango y media de cada una. | «`avg_order_value` fuera: duplicaría el peso del dinero.» |
+| 9 | `scaler = StandardScaler()` | Estandariza. | Medias ≈ 0, desviaciones ≈ 1. | «Si no, los euros dominarían la distancia.» |
+| ▶ 11 | `k_range = range(2, 8)` | Inercia y silueta para k = 2…7. | k = 4: inercia 5.494,4, silueta 0,247. | «El codo está en 4. k = 6 tiene algo más de silueta, pero parte a los VIP sin dar acciones nuevas.» |
+| ▶ 15 | `# 5.1 Ajust del model K-Means definitiu amb k=4` | Ajusta K-Means y compara 5 semillas con el ARI. | ARI 0,993–0,995. | «Cambiando la semilla salen prácticamente los mismos grupos.» |
+| 17 | `dbscan = DBSCAN(eps=0.9, min_samples=8)` | Contraste por densidad. | 171 clientes (8,6 %) como ruido. | «DBSCAN no sustituye a K-Means: nos marca los casos extremos, como súper-VIPs o devoluciones del 100 %.» |
+| 20 | `pca = PCA(n_components=2, ...)` | Proyección a 2D para dibujar. | 54,8 % de varianza explicada. | «Solo para visualizar; el clustering se hace en 5 dimensiones.» |
+| ▶ 23 | `COLS_ANALISI = [...]` | Perfiles en unidades reales. | VIPs 31,9 % de clientes y 66,4 % de facturación; Ocasionales 40,4 %; Alta devolución 30 %; Inactivos 248 días. | «Cada perfil tiene su acción comercial y su KPI.» |
+| 27 | `def assignar_segment_nou_client(` | Asigna clientes nuevos con el mismo escalado y modelo. | `TEST_01` → VIPs. | «Sirve en producción: un cliente nuevo se clasifica sin reentrenar.» |
+| 28 | `# Exportació dels datasets segmentats` | Exporta los CSV. | `s4_customers_segmentats.csv` (2.000 filas). | «Esto es lo que lee Power BI.» |
+
+### 6.4 Power BI (`evidencies/BiciTierra_Informe.pbix`) · Manuel · min 7,5–10
+
+**Para qué sirve:** enseñar a negocio el resultado sin código. Power BI **no calcula ningún modelo**: lee `data/derived/powerbi_model_bicitierra.xlsx`, con las hojas `ventas` (1.188 filas reales), `prevision_julio` (las 18 previsiones del notebook 05) y `segmentos` (los 2.000 clientes del notebook 04).
+
+1. **Inicio › Actualizar.** La tarjeta de julio tiene que mostrar 2.467 bicis y 4 rupturas / 5 alertas. Si sale otra cifra, el Excel no se ha actualizado: decirlo y usar las diapositivas 16 y 17.
+2. **Página 1, ventas y previsión (unos 60 s):** cuánto se ha vendido, que online vende más que tienda (65.309 frente a 53.781 unidades) y la previsión de julio separada de lo real. Usar un segmentador (canal o región) para enseñar que es interactivo.
+3. **Página 2, clientes y riesgo (unos 90 s):** VIPs con el 66,4 % de la facturación; la línea eléctrica ingresa más y la urbana vende más unidades; riesgo de stock por serie en julio, concentrado en tienda y en `inland`. Cerrar con la decisión: «aquí se ve dónde mover stock antes de julio».
+
+**Si pide algo que no está en el panel**, como cuántas bicis comprarán los VIP en julio: no se puede, porque ventas y clientes no se pueden unir (pregunta 14).
+
+### 6.5 Plan B si algo falla en directo
+
+* **Una celda tarda o da error:** no depurar delante del tribunal. Enseñar la salida guardada o el CSV que genera en `data/derived/`.
+* **El kernel no arranca:** abrir directamente `s3_model_seleccionat.json`, `s5_comparativa_test_2026.csv` y `s5_previsio_juliol_2026.csv`, y las gráficas de `evidencies/`.
+* **Power BI no abre:** diapositivas 16 y 17 del deck.
