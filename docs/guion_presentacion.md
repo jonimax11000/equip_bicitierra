@@ -22,7 +22,7 @@ Borrador montado con las respuestas de Manuel. Hay que leerlo en voz alta con cr
 | 8:00 | 12 · Julio: mover stock | Manuel | Al empezar «Stock». |
 | 8:35 | 13 · Campaña | Manuel | Al empezar «Campaña». |
 | 9:00 | 14 · Límites y cierre | Jonathan → Manuel | Jonathan límites; Manuel desde «Lo siguiente que haríamos…». |
-| 10:00 | 15 · Ejecución en directo | Los dos | Con «Ahora os lo enseñamos funcionando»: 10 s en pantalla y se cambia a Jupyter. |
+| 10:00 | 15 · Ejecución en directo | Los dos | Con «Ahora os lo enseñamos funcionando»: 10 s en pantalla y se cambia a Jupyter (minuto a minuto en el apartado 8). |
 | 17:30 | 16 y 17 · Panel Power BI | Manuel | Solo si Power BI falla: 16 para la página 1, 17 para la página 2. |
 | — | 18 · Reproducir desde cero | Los dos | Solo si el tribunal pide reproducirlo todo. |
 
@@ -131,23 +131,133 @@ Recomendación final: mover stock antes de julio, y no fiarse de la previsión e
 
 Frase de paso: «Ahora os lo enseñamos funcionando».
 
-## 8. Ejecución en directo (10 min) · LOS DOS
+## 8. Ejecución en directo (10 min, del 10:00 al 20:00) · LOS DOS
 
-Kernel de `.equip_biciterra_venv` arrancado y notebooks ejecutados antes de entrar; en directo solo se relanzan las celdas clave y se enseñan los ficheros que generan. Si algo falla, se usan las capturas del deck. Qué decir en cada celda: `docs/guia_estudi_defensa.md`, apartado 6.
+**Antes de entrar:** kernel de `.equip_biciterra_venv` arrancado y los tres notebooks ejecutados de arriba abajo, cada uno en su pestaña; Power BI web abierto con el informe `BiciTierra_Informe_2026` en modo Visualización. En directo **solo se relanzan las celdas marcadas con ▶** (tardan segundos); el resto se enseña con la salida que ya tienen. Las celdas se cuentan desde 0 incluyendo las de texto; en Jupyter se buscan por su primera línea, que va entre comillas. Si algo falla, no se depura: se enseña la salida guardada o el CSV.
 
-| Min | Quién | Qué se abre | Qué se enseña |
-| :-- | :-- | :-- | :-- |
-| 0–3 | Jonathan | `notebooks/03_modelatge_sklearn.ipynb` | Celda 5: split 80/20 estratificado (691/173). Celda 24: regla de selección → `Ridge (alpha=200)`. Resultado en `data/derived/s3_model_seleccionat.json`. |
-| 3–6 | Jonathan | `notebooks/05_prova_final_i_previsio.ipynb` | Celda 6: prueba 2026 una sola vez (MAE 14,40). Celdas 14–15: SHAP; celda 16: LIME. Celda 20: reentreno con 972 filas y previsión de julio en `s5_previsio_juliol_2026.csv`. |
-| 6–7,5 | Manuel | `notebooks/04_segmentacio_clients.ipynb` | Nulos de `annual_spend`, codo y silueta, k=4, ARI entre semillas y DBSCAN. |
-| 7,5–10 | Manuel | Power BI (`evidencies/BiciTierra_Informe.pbix`) | Pulsar *Actualizar* y recorrer las dos páginas. |
+| Min | Quién | Qué se abre |
+| :-- | :-- | :-- |
+| 10:00–13:00 | Jonathan | `notebooks/03_modelatge_sklearn.ipynb` |
+| 13:00–16:00 | Jonathan | `notebooks/05_prova_final_i_previsio.ipynb` |
+| 16:00–17:30 | Manuel | `notebooks/04_segmentacio_clients.ipynb` |
+| 17:30–20:00 | Manuel | Power BI web: informe `BiciTierra_Informe_2026` |
 
-> ▶ Durante la ejecución el deck no se toca. Hacia el **17:30** se abre Power BI. Si falla, volver al deck: **diapositiva 16** para la página 1 y **diapositiva 17** para la página 2. **Diapositiva 18** solo si piden reproducir todo desde cero.
+### 8.1 Notebook 03 · Comparativa y elección del modelo (10:00–13:00) · JONATHAN
 
-**Guion de Power BI:**
+> ▶ **10:00 · Cambiar a la pestaña de `03_modelatge_sklearn.ipynb`.**
 
-Página 1, ventas y previsión. En 20 segundos se ve cuánto se ha vendido, que el canal online vende más que la tienda y cuánto se prevé en julio, con lo real y la previsión claramente separados.
+Este es el notebook donde elegimos el modelo. Parte del CSV original de ventas, 1.188 filas, y al final deja el modelo congelado en un fichero JSON que es lo que usa el resto del proyecto.
 
-Página 2, lo más interesante: perfiles de clientes, ingresos por línea de producto y riesgo de stock por serie en julio. Dos datos para enseñar: los VIPs son menos que los ocasionales, pero facturan más de tres veces lo que los ocasionales (66,4 % frente a 20,4 %); y la línea eléctrica ingresa más, aunque la urbana vende más unidades. La decisión que permite: ver dónde mover stock antes de julio.
+> ▶ **10:15 · Celda 5, «for lag in [1, 2, 3, 12]:». Ejecutarla.**
 
-**Si piden reproducirlo todo:** el orden de los 10 notebooks y el comando están en `docs/guia_estudi_defensa.md`, apartado 2.
+Aquí pasan tres cosas. Primero creamos `lag_1` y `lag_12`, las ventas del mes anterior y del mismo mes del año pasado, siempre dentro de cada serie con `groupby().shift()`, para que ningún mes vea el futuro. Segundo, quitamos 2021, porque no tiene `lag_12`, y apartamos los seis meses de 2026, que no se tocan hasta el final. Tercero, el `train_test_split` 80/20 con semilla 42, estratificado por serie: 691 filas para entrenar y 173 para comparar. Estratificamos por serie y no por `y` porque `y` es un número continuo y scikit-learn da error.
+
+> ▶ **10:55 · Bajar a la celda 10, «def cap(frame, prediction):». Solo enseñar la salida.**
+
+Estas son las referencias: la media de cada serie da un MAE de 14,3 y copiar el mismo mes del año pasado da 13,8. Cualquier modelo tiene que bajar de ahí. Aquí también está la regla `cap`: nunca predecimos más bicis de las que hay en stock.
+
+> ▶ **11:15 · Celda 12, «NUM_BASE = [...]». Solo la salida.**
+
+Primera herramienta descartada: `LabelEncoder`. Con One-Hot el error baja unas 0,2 bicis y no inventamos un orden entre canales o regiones.
+
+> ▶ **11:30 · Celda 24, «cataleg_models = [». Ejecutarla.**
+
+Esta es la celda clave. Entrena los 187 modelos globales, cada uno dentro de un `Pipeline` con imputador por mediana, escalado y el modelo, y aplica la regla que fijamos antes de ver los resultados: entre los modelos lineales interpretables que están a menos de 0,1 bicis del mejor, nos quedamos con el de menor RMSE. Sale `Ridge` con `alpha=200`: MAE 9,71, RMSE 13,17, el más bajo de todos, y R² de 0,92. El mejor MAE nominal era un polinómico, pero solo gana por 0,025 bicis, tiene peor RMSE y no se puede explicar.
+
+> ▶ **12:15 · Abrir `data/derived/s3_model_seleccionat.json`.**
+
+Este fichero es el contrato: el notebook 05 lo lee y no vuelve a elegir nada.
+
+> ▶ **12:30 · Celdas 25 y 27. Solo las salidas.**
+
+Los árboles quedan detrás: RandomForest 10,6 y GradientBoosting 10,1, porque la relación es lineal. Y el Ridge segmentado por producto saca 9,55, pero el bootstrap da un intervalo que incluye el cero, así que no compensa tener tres modelos.
+
+### 8.2 Notebook 05 · Prueba 2026, explicabilidad y julio (13:00–16:00) · JONATHAN
+
+> ▶ **13:00 · Cambiar a la pestaña de `05_prova_final_i_previsio.ipynb`. Celda 2, solo la salida.**
+
+Este notebook no elige nada: lee el JSON y rehace las mismas particiones con la misma semilla.
+
+> ▶ **13:10 · Celda 4, «NUM_BASE = [...]». Ejecutarla.**
+
+Aquí está el Pipeline congelado: imputador, escalado y Ridge con alpha 200. Se ajusta solo con las 691 filas de entrenamiento. Sobre el test y sobre 2026 solo se hace `predict`, así que las medianas y las medias nunca ven datos de prueba.
+
+> ▶ **13:30 · Celda 6, «pred_tr = cap(train, ...)». Ejecutarla.**
+
+Y esta es la prueba de 2026, que miramos una sola vez. En entrenamiento el error es 10,6 y en test 9,7, así que no hay sobreajuste. En 2026 sube a 14,4, con un WAPE del 12 %. La razón: las ventas medias suben a 119 bicis y el modelo se queda corto unas 11. No cambiamos el modelo después de verlo: lo explicamos.
+
+> ▶ **14:00 · Celda 9, solo la salida.**
+
+Frente a las referencias en 2026: 25,8 la media y 21,2 el mismo mes del año pasado. Mejoramos un 32 %.
+
+> ▶ **14:15 · Celda 14, «scaler_model = ...». Ejecutarla. Después enseñar la salida de la 15.**
+
+SHAP. En un modelo lineal es exacto: el valor base es 102,7 bicis y la suma de contribuciones da justo la predicción. Lo que más pesa es el stock planificado, después el mes anterior y el mismo mes del año pasado. Ojo: eso no quiere decir que más stock haga vender más; el stock se planifica según la demanda esperada.
+
+> ▶ **14:45 · Celda 16, solo la salida.**
+
+LIME, sobre el peor error, abril en ecommerce urbana en metro. Su ajuste local es de 0,66, así que lo usamos solo de apoyo.
+
+> ▶ **15:00 · Celda 20, «# Reentrenem la mateixa arquitectura». Ejecutarla.**
+
+Para julio sí usamos todo lo conocido: el mismo Pipeline, reentrenado con las 972 filas hasta junio de 2026. Para evaluar no podíamos tocar 2026; para predecir, tenemos que usarlo.
+
+> ▶ **15:25 · Celda 22, «total_estoc = ...». Ejecutarla.**
+
+El balance: 2.951 bicis en stock frente a 2.513 de demanda estimada. Hay cuatro series en ruptura y cinco en alerta. Por eso decimos que no hay que comprar, sino mover stock dentro de la misma línea.
+
+> ▶ **15:45 · Abrir `data/derived/s5_previsio_juliol_2026.csv` y pasar la palabra.**
+
+Esto es lo que lee Power BI. Manuel os enseña los clientes.
+
+### 8.3 Notebook 04 · Segmentación de clientes (16:00–17:30) · MANUEL
+
+> ▶ **16:00 · Cambiar a la pestaña de `04_segmentacio_clients.ipynb`. Celda 5, «# Recuperació exacta de annual_spend». Ejecutarla.**
+
+Partimos de los 2.000 clientes. Había 30 gastos anuales vacíos y los recuperamos sin inventar nada: el gasto anual es exactamente ticket medio por número de pedidos, y cuadra al céntimo.
+
+> ▶ **16:20 · Celdas 7 y 9, solo las salidas.**
+
+Usamos cinco variables: días desde la última compra, pedidos, gasto, devoluciones y antigüedad. Las escalamos para que los euros no dominen la distancia. El ticket medio lo dejamos fuera porque duplicaría el peso del dinero.
+
+> ▶ **16:40 · Celda 11, «k_range = range(2, 8)». Ejecutarla.**
+
+Probamos de 2 a 7 grupos. El codo está en cuatro, con una silueta de 0,247. Seis tiene algo más de silueta, pero parte a los VIP sin dar acciones distintas.
+
+> ▶ **17:00 · Celda 15, ejecutarla. Después la salida de la 17.**
+
+Con distintas semillas salen prácticamente los mismos grupos: ARI de 0,993 a 0,995. Y DBSCAN, como contraste, marca 171 clientes como casos extremos, que revisamos aparte.
+
+> ▶ **17:15 · Celda 23, solo la salida.**
+
+Y los cuatro perfiles en unidades reales: los VIP son el 32 % de los clientes y dan el 66 % de la facturación. Todo esto se exporta para Power BI.
+
+### 8.4 Power BI (17:30–20:00) · MANUEL
+
+Informe: **`BiciTierra_Informe_2026`** en Power BI web (Mi área de trabajo), abierto en modo **Visualización** en otra pestaña antes de entrar. No hace falta pulsar Actualizar: ya lee el Excel con los datos del modelo final. (El informe antiguo `BiciTierra_Informe` tiene cifras viejas: no abrirlo.)
+
+> ▶ **17:30 · Cambiar a la pestaña de Power BI, Página 1.**
+
+Power BI no calcula ningún modelo: lee un Excel con las ventas reales, la previsión de julio del notebook 05 y los segmentos del notebook 04. Arriba, las tarjetas: 119.000 bicis vendidas entre 2021 y 2026, 83,65 millones de ingresos y 2.467 bicis previstas para julio. Debajo, la serie mensual, con los picos de primavera y verano, y las ventas por canal: online vende más que la tienda.
+
+> ▶ **18:00 · Pulsar el botón «store» del segmentador de canal y después «ecommerce». Volver a pulsar para quitar el filtro.**
+
+El panel es interactivo: con el segmentador se ve cada canal por separado. Abajo está la calidad del modelo: se equivoca de media unas 14,4 bicis por serie y mes en 2026, un 32 % menos que copiar el año anterior.
+
+> ▶ **18:30 · Página 2, fila de arriba.**
+
+Clientes: cuatro perfiles con K-Means. Los ocasionales son el grupo más grande, pero en la rosquilla se ve lo importante: los VIP, el 32 % de los clientes, hacen el 66 % de la facturación. Por eso el club VIP es la acción prioritaria. A la derecha, la línea eléctrica es la que más ingresa.
+
+> ▶ **19:00 · Página 2, tabla de riesgo de stock.**
+
+Esta tabla está ordenada por tensión de stock en julio. En rojo, las cuatro series donde la demanda prevista supera el stock, la peor `store | electric | inland` al 139 %. En naranja, cinco alertas por encima del 90 %.
+
+> ▶ **19:25 · Señalar el cuadro «Què fer al juliol».**
+
+Y la decisión: no hay que comprar, hay 2.951 bicis para 2.513 de demanda; hay que mover stock dentro de la misma línea, por ejemplo de eléctricas de metro online a eléctricas de tienda en inland. Avisar desde el 85 %, y tratar la previsión como un mínimo porque casi todas las series tienen campaña.
+
+> ▶ **19:45 · Cierre.**
+
+Esto es todo. Quedamos a vuestra disposición para las preguntas.
+
+**Si Power BI falla:** volver al deck, diapositiva 16 para la página 1 y 17 para la página 2. **Si piden reproducirlo todo:** diapositiva 18; el comando está en `docs/guia_estudi_defensa.md`, apartado 2.

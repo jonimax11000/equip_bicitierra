@@ -293,13 +293,12 @@ done
 | 27 | `def assignar_segment_nou_client(` | Asigna clientes nuevos con el mismo escalado y modelo. | `TEST_01` → VIPs. | «Sirve en producción: un cliente nuevo se clasifica sin reentrenar.» |
 | 28 | `# Exportació dels datasets segmentats` | Exporta los CSV. | `s4_customers_segmentats.csv` (2.000 filas). | «Esto es lo que lee Power BI.» |
 
-### 6.4 Power BI (`evidencies/BiciTierra_Informe.pbix`) · Manuel · min 7,5–10
+### 6.4 Power BI web (`BiciTierra_Informe_2026`) · Manuel · min 7,5–10
 
-**Para qué sirve:** enseñar a negocio el resultado sin código. Power BI **no calcula ningún modelo**: lee `data/derived/powerbi_model_bicitierra.xlsx`, con las hojas `ventas` (1.188 filas reales), `prevision_julio` (las 18 previsiones del notebook 05) y `segmentos` (los 2.000 clientes del notebook 04).
+**Para qué sirve:** enseñar a negocio el resultado sin código. Power BI **no calcula ningún modelo**: el informe web `BiciTierra_Informe_2026` (Mi área de trabajo) usa el modelo semántico `BiciTierra_Modelo_2026`, creado a partir de `data/derived/powerbi_model_bicitierra.xlsx` con las hojas `ventas` (1.188 filas reales), `prevision_julio` (las 18 previsiones del notebook 05) y `segmentos` (los 2.000 clientes del notebook 04). Las tres tablas no están relacionadas (no hay clave común), así que el segmentador de canal solo filtra las ventas. El informe antiguo `BiciTierra_Informe` (importado del `.pbix`) tiene cifras viejas: no usarlo.
 
-1. **Inicio › Actualizar.** La tarjeta de julio tiene que mostrar 2.467 bicis y 4 rupturas / 5 alertas. Si sale otra cifra, el Excel no se ha actualizado: decirlo y usar las diapositivas 16 y 17.
-2. **Página 1, ventas y previsión (unos 60 s):** cuánto se ha vendido, que online vende más que tienda (65.309 frente a 53.781 unidades) y la previsión de julio separada de lo real. Usar un segmentador (canal o región) para enseñar que es interactivo.
-3. **Página 2, clientes y riesgo (unos 90 s):** VIPs con el 66,4 % de la facturación; la línea eléctrica ingresa más y la urbana vende más unidades; riesgo de stock por serie en julio, concentrado en tienda y en `inland`. Cerrar con la decisión: «aquí se ve dónde mover stock antes de julio».
+1. **Página 1:** tarjetas (119 mil bicis, 83,65 millones, previsión de julio 2.467), serie mensual 2021–2026, ventas por canal, segmentador de canal (pulsar «store» y «ecommerce») y cuadro con la calidad del modelo (14,4 bicis de error, −32 % frente al año anterior).
+2. **Página 2:** clientes por perfil, rosquilla de facturación (VIP = 32 % de clientes y 66,4 % de facturación), ingresos por línea, tabla de riesgo de julio ordenada por tensión (4 rupturas en rojo, 5 alertas en naranja) y cuadro «Què fer al juliol» con la decisión.
 
 **Si pide algo que no está en el panel**, como cuántas bicis comprarán los VIP en julio: no se puede, porque ventas y clientes no se pueden unir (pregunta 14).
 
@@ -307,4 +306,4 @@ done
 
 * **Una celda tarda o da error:** no depurar delante del tribunal. Enseñar la salida guardada o el CSV que genera en `data/derived/`.
 * **El kernel no arranca:** abrir directamente `s3_model_seleccionat.json`, `s5_comparativa_test_2026.csv` y `s5_previsio_juliol_2026.csv`, y las gráficas de `evidencies/`.
-* **Power BI no abre:** diapositivas 16 y 17 del deck.
+* **Power BI no abre:** diapositivas 16 y 17 del deck (capturas del informe antiguo; las cifras de julio buenas están en la diapositiva 12 y en `s5_previsio_juliol_2026.csv`).
