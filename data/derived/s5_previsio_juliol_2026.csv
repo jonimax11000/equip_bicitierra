@@ -1,19 +1,19 @@
 month,channel,product_line,region,stock_units,lag_12,lag_1,campaign,planned_discount,marketing_budget,pred_demanda_estimada,sales_forecast_capped,tensio_estoc_%,estat_operatiu
-2026-07-01,store,urban,coast,237,164,164,summer,0.122,2125.42,172.2,172,72.7,EQUILIBRAT
-2026-07-01,store,urban,inland,112,104,112,summer,0.13,1678.4,113.5,112,101.3,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
-2026-07-01,store,urban,metro,244,169,202,summer,0.173,5030.46,197.8,198,81.1,EQUILIBRAT
-2026-07-01,store,mountain,coast,136,122,144,summer,0.145,4654.44,135.3,135,99.5,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
-2026-07-01,store,mountain,inland,130,107,97,summer,0.133,4533.96,111.4,111,85.7,EQUILIBRAT
-2026-07-01,store,mountain,metro,108,169,130,summer,0.123,4036.48,134.0,108,124.1,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
-2026-07-01,store,electric,coast,113,87,78,summer,0.164,2647.42,91.8,92,81.2,EQUILIBRAT
-2026-07-01,store,electric,inland,45,58,58,summer,0.151,3087.83,57.2,45,127.1,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
-2026-07-01,store,electric,metro,117,92,109,summer,0.152,2665.24,101.1,101,86.4,EQUILIBRAT
-2026-07-01,ecommerce,urban,coast,336,233,209,summer,0.106,3700.49,223.7,224,66.6,EQUILIBRAT
-2026-07-01,ecommerce,urban,inland,159,155,167,summer,0.163,3024.32,154.4,154,97.1,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
-2026-07-01,ecommerce,urban,metro,250,249,218,none,0.075,2247.49,193.6,194,77.4,EQUILIBRAT
-2026-07-01,ecommerce,mountain,coast,213,134,149,summer,0.151,4183.51,161.8,162,76.0,EQUILIBRAT
-2026-07-01,ecommerce,mountain,inland,117,92,96,summer,0.118,3423.98,108.3,108,92.6,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
-2026-07-01,ecommerce,mountain,metro,246,229,198,summer,0.163,3623.25,193.8,194,78.8,EQUILIBRAT
-2026-07-01,ecommerce,electric,coast,122,102,92,summer,0.151,3302.11,106.8,107,87.5,EQUILIBRAT
-2026-07-01,ecommerce,electric,inland,85,62,53,summer,0.137,3707.48,74.8,75,88.0,EQUILIBRAT
-2026-07-01,ecommerce,electric,metro,181,104,114,none,0.056,2100.73,106.4,106,58.8,SOBREESTOC (Demanda <= 60% Estoc)
+2026-07-01,store,urban,coast,237,164,164,summer,0.122,2125.42,174.5,175,73.6,EQUILIBRAT
+2026-07-01,store,urban,inland,112,104,112,summer,0.13,1678.4,114.0,112,101.8,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
+2026-07-01,store,urban,metro,244,169,202,summer,0.173,5030.46,201.9,202,82.7,EQUILIBRAT
+2026-07-01,store,mountain,coast,136,122,144,summer,0.145,4654.44,136.2,136,100.1,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
+2026-07-01,store,mountain,inland,130,107,97,summer,0.133,4533.96,112.6,113,86.6,EQUILIBRAT
+2026-07-01,store,mountain,metro,108,169,130,summer,0.123,4036.48,136.1,108,126.0,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
+2026-07-01,store,electric,coast,113,87,78,summer,0.164,2647.42,96.6,97,85.5,EQUILIBRAT
+2026-07-01,store,electric,inland,45,58,58,summer,0.151,3087.83,62.6,45,139.1,RUPTURA D'ESTOC SEGURA (Demanda > Estoc)
+2026-07-01,store,electric,metro,117,92,109,summer,0.152,2665.24,107.7,108,92.1,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
+2026-07-01,ecommerce,urban,coast,336,233,209,summer,0.106,3700.49,230.1,230,68.5,EQUILIBRAT
+2026-07-01,ecommerce,urban,inland,159,155,167,summer,0.163,3024.32,158.3,158,99.6,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
+2026-07-01,ecommerce,urban,metro,250,249,218,none,0.075,2247.49,201.8,202,80.7,EQUILIBRAT
+2026-07-01,ecommerce,mountain,coast,213,134,149,summer,0.151,4183.51,163.5,164,76.8,EQUILIBRAT
+2026-07-01,ecommerce,mountain,inland,117,92,96,summer,0.118,3423.98,109.0,109,93.2,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
+2026-07-01,ecommerce,mountain,metro,246,229,198,summer,0.163,3623.25,200.5,200,81.5,EQUILIBRAT
+2026-07-01,ecommerce,electric,coast,122,102,92,summer,0.151,3302.11,112.5,113,92.2,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
+2026-07-01,ecommerce,electric,inland,85,62,53,summer,0.137,3707.48,80.2,80,94.4,ALERTA TENSIÓ CRÍTICA (Demanda >= 90% Estoc)
+2026-07-01,ecommerce,electric,metro,181,104,114,none,0.056,2100.73,115.0,115,63.5,EQUILIBRAT

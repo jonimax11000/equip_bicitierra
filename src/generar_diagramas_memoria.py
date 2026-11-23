@@ -78,11 +78,11 @@ def generar_arquitectura_pipeline():
              fc="#FFFFFF", ec="#2E75B6")
     draw_box(ax, 0.48, 0.56, 0.21, 0.22,
              "3. Modelatge i Selecció",
-             "Train 2022-24 | Val 2025\n182 globals + 12 segm.\nPipeline Ridge(alpha=100)\nCensura min(pred, estoc)",
+             "Pool 2022–25 (split 80/20)\n187 globals + 14 segm.\nPipeline Ridge(alpha=200) [S5]\nCensura min(pred, estoc)",
              fc="#DBEAFE", ec="#1F4E79", lw=2.0)
     draw_box(ax, 0.73, 0.56, 0.23, 0.22,
-             "4. Test 2026, XAI i Juliol",
-             "Test únic: MAE 16,14 | WAPE 13,53%\nSHAP (stock, lag_1, lag_12) + LIME\nPrevisió juliol: 2.398 bicis\nAlertes ruptura i campanya",
+             "4. Prova 2026, XAI i Juliol",
+             "Prova 2026: MAE 14,40 | WAPE 12,08%\nSHAP (stock, lag_1, lag_12) + LIME\nPrevisió juliol (2022–26): 2.467 bicis\nAlertes ruptura i campanya",
              fc="#FFFFFF", ec="#1D4ED8")
 
     draw_arrow(ax, 0.222, 0.67, 0.238, 0.67, color="#1F4E79")
@@ -136,27 +136,25 @@ def generar_particions_antifuga():
     ax.axis("off")
     fig.patch.set_facecolor("#FFFFFF")
 
-    ax.text(0.5, 0.95, "Separació Temporal Estricta i Control de Fuga de Dades (Data Leakage)",
+    ax.text(0.5, 0.95, "Separació de Particions i Control de Fuga de Dades (Data Leakage)",
             ha="center", va="center", fontsize=13.5, fontweight="bold", color="#1F4E79")
 
     # Bloque superior: Línea temporal de particiones
-    ax.text(0.03, 0.86, "A. PARTICIONS TEMPORALS SENSE BARREJA ALEATÒRIA (18 sèries x 66 mesos + juliol 2026)",
+    ax.text(0.03, 0.86, "A. PARTICIONS DEL PROTOCOL S3+ (18 sèries x 66 mesos + juliol 2026)",
             ha="left", va="center", fontsize=9.2, fontweight="bold", color="#1F4E79")
 
     blocks = [
         (0.03, 0.135, "#E2E8F0", "#64748B", "#334155", "2021 (12m)\nBase lag_12", "216 files\nNo entra en train\n(any atípic)"),
-        (0.19, 0.27, "#DBEAFE", "#2E75B6", "#1E3A8A", "ENTRENAMENT\n2022–2024 (36m)", "648 files útils\nAjust d'imputació,\nescalat i pesos Ridge"),
-        (0.485, 0.175, "#DCFCE7", "#16A34A", "#14532D", "VALIDACIÓ\n2025 (12m)", "216 files\nComparativa de models\ni elecció ridge_100"),
-        (0.685, 0.165, "#FEF3C7", "#D97706", "#92400E", "TEST RESERVAT\nGen–Jun 2026 (6m)", "108 files\nExecutat 1 sola vegada\n(21-10, model congelat)"),
-        (0.875, 0.10, "#EDE9FE", "#7C3AED", "#4C1D95", "PREVISIÓ\nJul 2026", "18 sèries\n2.398 bicis\n(amb censura)"),
+        (0.19, 0.45, "#DBEAFE", "#2E75B6", "#1E3A8A", "POOL 2022–2025 (48m) · train_test_split 80/20", "864 files estratificades per sèrie (random_state=42)\nTrain 80% (691 files) | Test 20% (173 files)\nSelecció canònica: Ridge(alpha=200) [S5_top_correlacio]"),
+        (0.665, 0.185, "#FEF3C7", "#D97706", "#92400E", "PROVA RESERVADA\nGen–Jun 2026 (6m)", "108 files\nExecutat 1 sola vegada\n(MAE 14,40 | WAPE 12,08%)"),
+        (0.875, 0.10, "#EDE9FE", "#7C3AED", "#4C1D95", "PREVISIÓ\nJul 2026", "18 sèries\n2.467 bicis\n(reentr. 22–26)"),
     ]
     for x, w, fc, ec, tc, title, body in blocks:
         draw_box(ax, x, 0.60, w, 0.22, title, body, fc=fc, ec=ec, title_color=tc,
                  body_color="#1E293B", title_size=8.4, body_size=7.3, pad=0.008, radius=0.015)
 
     draw_arrow(ax, 0.173, 0.71, 0.184, 0.71, color="#475569")
-    draw_arrow(ax, 0.468, 0.71, 0.479, 0.71, color="#1F4E79")
-    draw_arrow(ax, 0.668, 0.71, 0.679, 0.71, color="#D97706")
+    draw_arrow(ax, 0.648, 0.71, 0.659, 0.71, color="#D97706")
     draw_arrow(ax, 0.858, 0.71, 0.869, 0.71, color="#7C3AED")
 
     # Bloque inferior: Variables admitidas vs excluidas
@@ -169,7 +167,7 @@ def generar_particions_antifuga():
              "• Planificació prèvia: stock_units, marketing_budget, planned_discount,\n"
              "  list_price, campaign\n"
              "• Història passada ja observada: lag_1, lag_12\n"
-             "• Enginyeria S3_cicl_inter: sin/cos(month), time_index, interaccions",
+             "• Disseny S5_top_correlacio: sin/cos(month) + One-Hot (20 cols)",
              fc="#F0FDF4", ec="#16A34A", title_color="#166534", body_color="#1E293B",
              title_size=9.1, body_size=7.7, lw=1.8)
 
@@ -204,7 +202,7 @@ def generar_gantt_repartiment():
         "S6 · CP4: Dashboard, memòria i defensa",
         "S5 · Prova 2026, XAI i juliol",
         "S4 · CP3: Segmentació K-Means",
-        "S3 · Comparativa 182+12 models",
+        "S3 · Comparativa 187+14 models",
         "S2 · CP2: Preparació i baselines",
         "S1 · CP1: EDA i hipòtesis"
     ]

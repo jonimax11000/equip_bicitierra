@@ -85,31 +85,27 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
 
 ---
 
-## D8 · Elecció del model Ridge regularitzat ($\alpha = 100$) i transformacions cícliques (Setmana 3)
+## D8 · Elecció del model Ridge regularitzat i transformacions cícliques (Setmana 3, actualitzat a D12)
 
 - **Situació:** A la Setmana 3 havíem de passar de regles basades en mitjanes (baselines) a un model d'aprenentatge automàtic que combinara simultàniament l'estacionalitat (`lag_12`), la inèrcia recent (`lag_1`), el calendari i les decisions comercials planificades (`marketing_budget`, `planned_discount`, `campaign`, `list_price`, `stock_units`), sense caure en sobreajust (*overfitting*) ni en fuga de dades.
-- **Què hem decidit:**
-  1. Entrenar una **Regressió Lineal Regularitzada Ridge (L2)** incorporant harmònics estacionals ($\sin$ i $\cos$ del mes i la seua interacció amb cada línia de producte) i codificació *one-hot*.
-  2. Aprendre les medianes d'imputació i l'estandardització (mitjana i desviació típica) **exclusivament sobre el conjunt d'entrenament (2022–2024)** abans d'aplicar-les a validació (2025).
-  3. Seleccionar i congelar **`ridge_100` ($\alpha = 100$)** com a model definitiu després de comprovar en validació 2025 que obté un **MAE de 12.05 unitats** i un **WAPE de l'11.61%**, superant clarament `group_mean` (18.75), `seasonal_lag12` (17.40) i la nostra millor baseline de S2 (14.19).
-- **Altres opcions que vam pensar:**
-  - Usar regressió lineal sense regularitzar o amb penalització baixa ($\alpha = 1$, MAE 12.43; $\alpha = 10$, MAE 12.37).
-  - Usar models complexos de Deep Learning (Keras), que vam descartar perquè amb només 648 files d'entrenament patirien un sobreajust sever i perdrien interpretabilitat per al negoci.
-- **Per què triem `ridge_100`?:** Perquè una penalització $\alpha = 100$ esmorteïx el soroll entre variables correlacionades (com retards, pressupost i campanyes), evita coeficients desmesurats i ens dóna un estalvi net d'unes **5 bicicletes d'error per sèrie i mes** respecte a la referència estacional i **més de 2 bicicletes** respecte a la millor heurística de la Setmana 2, mantenint un model ràpid, reproduïble i explicable.
-- **On es pot vore?:** A `notebooks/02_modelatge_baseline.ipynb` (apartats 3 i 4), `docs/CP3.md` i les gràfiques `evidencies/s3_*.png`.
+- **Què hem decidit (recalculat sobre el nou split aleatori estratificat de D12):**
+  1. Entrenar una **Regressió Lineal Regularitzada Ridge (L2)** incorporant harmònics estacionals ($\sin$ i $\cos$ del mes) i codificació *one-hot*.
+  2. Aprendre les medianes d'imputació i l'estandardització (mitjana i desviació típica) **exclusivament sobre el 80% d'entrenament (691 files de 2022–2025)** abans d'aplicar-les al 20% de test (173 files).
+  3. En la comparativa inicial de `02_modelatge_baseline.ipynb`, `ridge_100` ($\alpha = 100$) obté un **MAE de 9,76 unitats** i **WAPE del 10,06%**, superant `group_mean` (14,28) i `seasonal_lag12` (13,76). En la selecció canònica completa (`03_modelatge_sklearn.ipynb`, vegeu D9 i D12), es congela **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (MAE **9,711**, WAPE **10,005%**, RMSE **13,173**).
+- **On es pot vore?:** A `notebooks/02_modelatge_baseline.ipynb`, `docs/CP3.md` i les gràfiques `evidencies/s3_*.png`.
 
 ---
 
 ## D9 · Comparativa amb `scikit-learn`: Subconjunts `S1`–`S5`, Arbres vs Lineals i Models Especialitzats per Producte (Setmana 3)
 
-- **Situació:** Volíem comprovar amb rigor científic si altres algorismes de `scikit-learn` (`DecisionTree`, `RandomForest`, `GradientBoosting`, `SVR`, `Lasso`, `ElasticNet`, `PolynomialFeatures`) o noves variables de negoci podien millorar encara més la predicció sobre 2025.
-- **Què hem provat (182 models globals + 12 segmentats):**
-  1. **Codificació:** `One-Hot Encoding` (`get_dummies`) supera `LabelEncoder` en més d'1.5 bicicletes de MAE als models lineals.
-  2. **Ajust d'arbres (`max_leaf_nodes` de 2 a 150):** L'arbre individual assoleix el seu òptim en **`max_leaf_nodes = 20` (MAE 15.48)**, quedant per darrere de `RandomForest (500 arbres)` (**MAE 12.82**) i `GradientBoosting (lr=0.03)` (**MAE 12.54**), i tots ells per darrere dels models lineals regularitzats (`Ridge`, `ElasticNet`, `SVR linear`).
-  3. **Enginyeria de variables de negoci (`S4_enginyeria_negoci`):** Afegir el preu efectiu amb descompte (`effective_price`), els ràtios demanda/estoc (`ratio_lag12_stock`) i la mitjana mòbil (`rolling_mean_3`) redueix el MAE del model global fins a **11.63 bicicletes (WAPE 11.20%)**.
-  4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** Igual que en l'exercici de classe dels vins (blanc vs negre), entrenar un `Pipeline` `Ridge(alpha=10)` independent per a cada tipus de bicicleta baixa el MAE global a **11.36 bicicletes (WAPE 10.95%, $R^2 = 0.885$)**.
-- **Què hem decidit:** Mantenir **`ridge_100`** com a model global canònic del flux principal (per consistència amb la plantilla de la Setmana 5) i presentar l'arquitectura **`Ridge Segmentat per Producte` (MAE 11.36)** i el subconjunt **`S4_enginyeria_negoci` (MAE 11.63)** com a troballes avançades de l'equip en la memòria i el dashboard.
-- **On es pot vore?:** A `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md` i les 12 gràfiques `evidencies/s3_grafic1_*.png` a `s3_grafic12_*.png`.
+- **Situació:** Volíem comprovar amb rigor científic si altres algorismes de `scikit-learn` (`DecisionTree`, `RandomForest`, `GradientBoosting`, `SVR`, `Lasso`, `ElasticNet`, `PolynomialFeatures`) o noves variables de negoci podien millorar la predicció sobre el Test 20% aleatori estratificat (`random_state=42`).
+- **Què hem provat (187 models globals + 14 segmentats):**
+  1. **Codificació:** `One-Hot Encoding` (`get_dummies`) supera `LabelEncoder` en **0,18–0,20 bicicletes** de MAE als models lineals.
+  2. **Ajust d'arbres (`max_leaf_nodes` de 2 a 150):** L'arbre individual assoleix el seu òptim en **`max_leaf_nodes = 33` (MAE 13,16)**, quedant per darrere de `RandomForest (100 est)` (**MAE 10,576**) i `GradientBoosting (lr=0,03)` (**MAE 10,082**), i tots ells per darrere dels models lineals regularitzats.
+  3. **Regla explícita de selecció canònica:** Entre els models lineals directament interpretables (`Ridge`, `Lasso`, `ElasticNet`, `Lineal OLS`) dins de `MAE <= min_MAE + 0,10` respecte al mínim nominal (`Poly Grau 2 + Ridge(100)`, MAE **9,686**, RMSE **13,575**), triar el de **menor RMSE**. El guanyador és **`Ridge (alpha=200)` sobre `S5_top_correlacio`**: **MAE 9,711**, **WAPE 10,005%**, **RMSE 13,173** (menor global) i **$R^2 = 0,916$**.
+  4. **Models especialitzats per Línia de Producte (`urban`, `mountain`, `electric`):** Entrenar 3 `Ridge(alpha=50)` sobre `S3_cicl_inter` baixa el MAE a **9,552 (WAPE 9,842%, $R^2 = 0,913$)**, encara que el *bootstrap* per mes (IC95% `[-0,53, +0,96]`) mostra que la diferència amb el global no és estadísticament significativa.
+- **Què hem decidit:** Congelar **`Ridge (alpha=200)` sobre `S5_top_correlacio`** a `data/derived/s3_model_seleccionat.json` i presentar el segmentat per producte com a referent avançat.
+- **On es pot vore?:** A `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `docs/CP3.md` i les 13 gràfiques `evidencies/s3_grafic1_*.png` a `s3_grafic13_*.png`.
 
 ---
 
@@ -131,29 +127,32 @@ Ací anem apuntant les decisions clau que prenem al llarg del projecte i per qu�
 
 ---
 
-## D11 · Avaluació Única sobre el Test Reservat 2026, Explicabilitat XAI (SHAP/LIME) i Previsió Operativa de Juliol 2026 (Setmana 5)
+## D11 · Avaluació Única sobre la Prova 2026, Explicabilitat XAI (SHAP/LIME) i Previsió Operativa de Juliol 2026 (Setmana 5)
 
-- **Situació:** Havent mantingut congelat el model oficial `Ridge(alpha=100.0)` ajustat amb el disseny `S3_cicl_inter` durant les Setmanes 3 i 4, a la Setmana 5 cal descongelar el període reservat (gener–juny 2026, 108 files) per avaluar exactament una vegada el comportament en condicions reals sense fuga de dades, explorar l'explicabilitat de la intel·ligència artificial (XAI) amb SHAP i LIME seguint les píndoles docents ampliades (`07 · Validació` i `09 · Interpretabilitat`), i generar la previsió oficial de vendes per a juliol de 2026 a partir de `sales_forecast_input.csv`.
+- **Situació:** Havent congelat **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (`data/derived/s3_model_seleccionat.json`) sobre el bloc `2022–2025` (Train 80% / Test 20%), a la Setmana 5 descongelem el període reservat (gener–juny 2026, **108 files**) per avaluar el comportament en condicions reals, explicar-lo amb SHAP i LIME i generar la previsió operativa de juliol 2026.
 - **Què hem decidit i resultats obtinguts:**
-  1. **Contracte de validació temporal estricte en Test 2026:**
-     - Avaluem el model congelat `Ridge(alpha=100.0)` exclusivament sobre els 6 mesos de 2026, assolint:
-       - **MAE:** **16.14 bicicletes** (reducció del **-40.1%** respecte a la mitjana històrica `group_mean` de 26.93, i del **-24.0%** respecte al retard estacional `seasonal_lag12` de 21.24).
-       - **WAPE:** **13.53%** (controlat folgadament per davall de l'objectiu empresarial del 15%).
-       - **$R^2$:** **0.834** (validació 2025: 0.875; el model empitjora moderadament en test, però explica bé la variància).
-     - El MAE puja de 12.05 a 16.14 unitats. Les vendes mitjanes passen de 103.8 (2025) a 119.2 (2026, **+14.8%**), però el model prediu de mitjana només ~104.9: hi ha **infrapredicció sistemàtica** (biaix real − predicció **+14.3**; el 83% de les files queda per sota del real; en validació era +3.9). L'error es concentra a abril i maig (campanya `spring`: MAE 26.1 vs 14.7). **Límit assumit:** el model no s'ha reentrenat amb 2025 i no captura del tot el nivell més alt de 2026 ni l'efecte de la campanya.
+  1. **Avaluació en Prova 2026 (`prova_2026`, 108 files):**
+     - **MAE:** **14,403 bicicletes** (reducció del **-44,2%** respecte a `group_mean` de **25,790**, i del **-32,2%** respecte a `seasonal_lag12` de **21,241**).
+     - **WAPE:** **12,079%** (molt per davall de l'objectiu empresarial del 15%).
+     - **RMSE:** **19,963** | **$R^2$:** **0,857** (Test 20%: MAE 9,711, WAPE 10,005%, $R^2 = 0,916$).
+     - Les vendes mitjanes passen de 100,57 (Train 80%) a 119,24 (2026), mantenint una **infrapredicció moderada** (biaix real − predicció **+11,45**; 71,3% de files per sota del real), concentrada a abril (MAE 21,67) i maig (MAE 17,86) amb campanya `spring` (MAE 22,72 vs 13,16 sense campanya).
   2. **Explicabilitat Global i Local amb SHAP i LIME:**
-     - **SHAP (`LinearExplainer`):** Com garanteix la teoria de jocs cooperatius, la propietat d'additivitat es compleix amb exactitud micromètrica: $\text{predicció} = 95.42 + \sum \phi_i$. Els factors determinants a nivell global són l'estoc físic (`stock_units` amb importància mitjana de **11.87**) i els retards temporals (`lag_1` amb **6.06** i `lag_12` amb **5.71**), acompanyats per les interaccions harmòniques de les bicis elèctriques i de muntanya.
-     - **LIME (`LimeTabularExplainer`):** Aproximem localment la decisió mitjançant un subrogat lineal per a instàncies clau com el pic de demanda estival de juny 2026. La fidelitat local ($R^2 \approx 0.465$) confirma la recomanació de la píldora docent: *LIME és excel·lent per generar explicacions visuals intuïtives basades en regles de rang, però no s'ha de confiar cegament en els seus pesos locals davant la certesa matemàtica de SHAP sobre models lineals regularitzats*.
-  3. **Previsió Oficial i Censura d'Estoc per a Juliol de 2026:**
-     - Construïm els retards temporals reals per a les 18 sèries (`lag_1` procedent de juny 2026 i `lag_12` de juliol 2025) a partir de `sales_history.csv` amb zero valors absents.
-     - Apliquem la censura de magatzem $\min(pred, stock\_units)$: la demanda prevista total és de **2.436 unitats**, traduint-se en una previsió de vendes efectives de **2.398 bicicletes** (davant un estoc global disponible de 2.951).
-     - Emetem orientacions per a les **6 sèries amb tensió $\ge 90\%$** (3 per damunt del 100%), cadascuna amb nivell de confiança (error típic ±16 bicis; el model va infrapredir, de manera que les ruptures poden ser més probables):
-       - **Per damunt del 100%:** `store | mountain | metro` (134 vs 108, tensió 124.1%, dèficit ~26; confiança mitjana-alta), `store | electric | inland` (57 vs 45, tensió 127.1%, dèficit ~12; confiança mitjana) i `store | urban | inland` (101.3%, dins de l'error; confiança baixa).
-       - **Tensió alta (90–100%):** `store | mountain | coast` (99.5%), `ecommerce | urban | inland` (97.1%) i `ecommerce | mountain | inland` (92.6%); confiança baixa-mitjana.
-       - **Sobrestoc clar:** `ecommerce | electric | metro` (181 d'estoc vs 106 de demanda; confiança alta).
-       - Es recomana valorar la redistribució d'estoc entre sèries i revisar les vendes reals a mitjan mes; no són ordres, són orientacions sobre dades sintètiques.
-- **On es pot vore?:**
-  - Quadern de prova i previsió: `notebooks/05_prova_final_i_previsio.ipynb` (24 cel·les amb taules, diagnòstics i arxius desats).
-  - Quadern de visualització i XAI: `notebooks/05_visualitzacio_xai_i_previsio.ipynb` (28 cel·les amb 8 gràfiques d'evidència a 120 DPI).
-  - Gràfiques d'evidència generades: `evidencies/s5_grafic1_comparativa_temporal_train_val_test.png` a `s5_grafic8_previsio_juliol_2026_estoc.png`.
-  - Arxius derivats per a negoci i Power BI: `data/derived/s5_avaluacio_test_2026.csv`, `data/derived/s5_comparativa_test_2026.csv`, `data/derived/s5_previsio_juliol_2026.csv` i `data/derived/s5_shap_importancies_global.csv`.
+     - **SHAP (`LinearExplainer`):** Valor base **102,72**, additivitat exacta. Top 3 impactes mitjans absoluts: **`stock_units` (10,523)**, **`lag_1` (7,153)** i **`lag_12` (6,620)**, seguits de `product_line_urban` (6,140) i `product_line_electric` (5,397).
+     - **LIME (`LimeTabularExplainer`):** Per al màxim de demanda (`2026-04 ecommerce urban metro`, 328 reals), la fidelitat local és moderada ($R^2 = 0,660$), confirmant que cal recolzar-se en els coeficients de `Ridge` i SHAP.
+  3. **Previsió Oficial i Censura d'Estoc per a Juliol de 2026 (model reentrenat amb `2022–2026`):**
+     - Reentrenem el mateix pipeline `Ridge (alpha=200)` [`S5_top_correlacio`] sobre tot l'històric conegut fins a juny de 2026 (**972 files**).
+     - Demanda prevista total: **2.513,1 unitats** | Previsió censada ($\min(\text{pred}, \text{stock\_units})$): **2.467 bicicletes** sobre un estoc total de **2.951** (ocupació **85,2%**, **46,1** vendes potencials perdudes).
+     - **9 sèries amb tensió $\ge 90\%$**: **4 ruptures ($\ge 100\%$)** (`store | electric | inland` 139,1%, `store | mountain | metro` 126,0%, `store | urban | inland` 101,8%, `store | mountain | coast` 100,1%) i **5 alertes crítiques ($90\text{–}99,9\%$)**. Sèrie amb major excedent: `ecommerce | electric | metro` (63,5%).
+- **On es pot vore?:** `notebooks/05_prova_final_i_previsio.ipynb`, `notebooks/05_visualitzacio_xai_i_previsio.ipynb`, `evidencies/s5_grafic1..8.png` i `data/derived/s5_*.csv`.
+
+---
+
+## D12 · Canvi de partició en Setmanes 3–6 a `train_test_split` aleatori estratificat (Actualització metodològica)
+
+- **Situació:** Durant la Setmana 2 (CP2) s'havia establit una partició estrictament temporal (`2022–2024` train / `2025` validació), heretada inicialment als quaderns de les Setmanes 3 i 5. El professorat va indicar que a partir de l'experimentació amb `scikit-learn` (Setmana 3+) s'havia d'aplicar `train_test_split(..., test_size=0.2, random_state=42, stratify=...)` sobre l'històric fins a 2025, reservar 2026 per a la comprovació final i reentrenar amb tot l'històric per a juliol 2026.
+- **Què hem decidit:**
+  1. **Mantenir intactes S1, S2 i CP2** (`01_EDA_equipo.ipynb`, `02_preparacio_baseline.ipynb`, `docs/CP1.md`, `docs/CP2.md`) com a registre històric del treball inicial.
+  2. **Aplicar en S3–S6:** `pool = usable[2022-01..2025-12]` (864 files) dividit 80/20 amb `train_test_split(pool, test_size=0.2, random_state=42, stratify=pool['serie'])` (**691 train / 173 test**). S'estratifica per `serie` (`channel|product_line|region`, 18 sèries equilibrades) perquè `sales_units` és contínua i `stratify=y` produiria error.
+  3. **Selecció canònica a S3:** Entre els models lineals directament interpretables (`Ridge`, `Lasso`, `ElasticNet`, `Lineal OLS`) dins de `MAE <= min_MAE + 0,10` del mínim nominal, triar el de **menor RMSE** -> **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (MAE 9,711, RMSE 13,173).
+  4. **Prova 2026 i Previsió Juliol 2026:** Avaluar el model congelat sobre `2026-01..06` (108 files, MAE 14,403, WAPE 12,079%, $R^2 = 0,857$) i, per a la previsió operativa de juliol 2026, reentrenar el mateix pipeline sobre tot `2022–2026` (972 files), eliminant la variant separada anterior (`s5_previsio_juliol_2026_reentrenat.csv`).
+- **On es pot vore?:** `notebooks/02_modelatge_baseline.ipynb`, `notebooks/03_modelatge_sklearn.ipynb`, `notebooks/03_visualitzacio_models.ipynb`, `notebooks/05_prova_final_i_previsio.ipynb`, `notebooks/05_visualitzacio_xai_i_previsio.ipynb`, `data/derived/s3_model_seleccionat.json` i `.agents/`.

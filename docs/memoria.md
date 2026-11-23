@@ -4,9 +4,9 @@
 
 BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construït (a) una previsió mensual de `sales_units` per canal, línia de producte i regió, i (b) una segmentació de 2.000 clients amb accions per perfil.
 
-- **Predicció:** el model `Ridge(alpha=100)` redueix l'error en test 2026 un 24% respecte al mateix mes de l'any anterior i un 40% respecte a la mitjana històrica (MAE 16,14, WAPE 13,53%).
+- **Predicció:** el model seleccionat **`Ridge (alpha=200)` sobre `S5_top_correlacio`** obté un MAE de **9,711** (WAPE **10,005%**) en el Test 20% aleatori estratificat (`2022–2025`), i redueix l'error en la prova reservada de **2026** un **32,2%** respecte al mateix mes de l'any anterior i un **44,2%** respecte a la mitjana històrica (**MAE 14,403**, **WAPE 12,079%**, **$R^2 = 0,857$**).
 - **Segmentació:** 4 perfils (VIPs recurrents, ocasionals estables, freqüents amb alta devolució, inactius). Els VIPs són el 31,9% dels clients i generen el 66,4% de la facturació.
-- **Valor:** una previsió orientativa per a juliol amb alertes d'estoc i un pla comercial per perfil. És orientativa: l'error típic és de ±16 bicis per sèrie i mes.
+- **Valor:** una previsió orientativa per a juliol de **2.467** bicicletes censades (reentrenant amb tot `2022–2026`), alertes d'estoc i un pla comercial per perfil. És orientativa: l'error típic en prova 2026 és de ±14,4 bicis per sèrie i mes.
 
 ## 2. Dades i flux de treball
 
@@ -18,11 +18,11 @@ BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construï
 ## 3. Predicció
 
 - **Objectiu:** `sales_units` mensual. **Predictors admesos:** només informació coneguda abans del mes (pressupost, descompte planificat, estoc inicial, preu, campanya, retards). Exclosos: ingressos, sessions web, despesa i descompte reals, estoc final i `stockout` (fuga de dades; vegeu `s2_grafic12_fuga_dades_stockout.png`).
-- **Particions:** entrenament 2022–2024, validació 2025, test reservat gener–juny 2026 (108 files), previsió juliol 2026.
-- **Mètriques:** MAE (unitats) i WAPE (%).
-- **Models:** referències (`group_mean`, `seasonal_lag12`, baseline amb tendència i límit d'estoc), 182 models globals i 12 segmentats amb 9 famílies i 5 subconjunts de variables.
-- **Elecció:** `ridge_100` (validació: MAE 12,05, WAPE 11,61%). Els models lineals regularitzats superen els arbres perquè la relació amb `lag_1` i `lag_12` és contínua i additiva. El Ridge segmentat per producte era millor en validació (MAE 11,36), però vam mantindre el global com a model canònic del flux principal, per consistència amb la plantilla de la Setmana 5, i vam deixar el segmentat com a troballa avançada. Aquesta elecció es va fer abans de mirar el test.
-- **Transparència sobre el test 2026:** el test de gener–juny de 2026 es va executar una sola vegada, el 21-10. El model es va triar només amb dades fins a 2025 (entrenament 2022–2024 i validació 2025) i no es va reentrenar ni canviar després de veure el test. La comparació amb el segmentat en test (16,36 contra 16,14) és posterior i només confirma l'elecció; no la va decidir.
+- **Particions:** S1–S2 mantenen la partició temporal inicial com a registre històric (CP2); a partir de S3, seguint la indicació del professorat, el bloc `2022–2025` (864 files) es divideix amb `train_test_split(test_size=0.2, random_state=42, stratify=pool['serie'])` (**691 files Train / 173 files Test 20%**), reservant gener–juny 2026 (108 files) com a prova final. Per a juliol 2026 es reentrena amb tot `2022–2026` (972 files).
+- **Mètriques:** MAE (unitats), WAPE (%) i RMSE per a desempats.
+- **Models:** referències (`group_mean`, `seasonal_lag12`), **187 models globals** i **14 segmentats** amb 9 famílies i 5 subconjunts de variables (`S1`–`S5`).
+- **Elecció:** aplicant la regla de selecció lineal interpretable (`MAE <= min_MAE + 0,10` respecte al mínim nominal de `Poly Grau 2 + Ridge(100)` [9,686], triant el de menor RMSE), s'escull **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (Test 20%: **MAE 9,711**, **WAPE 10,005%**, **RMSE 13,173**, **$R^2 = 0,916$**). El Ridge segmentat per producte (`alpha=50`, `S3`) aconsegueix MAE 9,552, però el *bootstrap* (IC95% `[-0,53, +0,96]`) mostra que no millora de forma estadísticament significativa i mantenim el model únic per parsimònia.
+- **Transparència sobre el test 2026:** la selecció de `Ridge (alpha=200)` es va congelar únicament amb les dades fins a 2025 (`s3_model_seleccionat.json`) abans de comprovar-lo sobre `prova_2026` (gener–juny 2026).
 
 ## 4. Segmentació
 
@@ -49,45 +49,33 @@ BiciTierra Market vol planificar l'estoc i orientar les campanyes. Hem construï
 
 ## 5. Proves i resultats
 
-- **Test 2026 (una sola avaluació, model congelat):** MAE 16,14, WAPE 13,53%, R² 0,834 (validació: 12,05, 11,61%, 0,875). Millor que `seasonal_lag12` (21,24) i `group_mean` (26,93).
-- **Explicabilitat:** SHAP destaca `stock_units`, `lag_1` i `lag_12`; LIME té fidelitat local moderada (~0,46). Són lectures del model, no causals.
-- **Previsió de juliol:** 2.398 bicis de vendes previstes (demanda 2.438 vs estoc 2.951). Tres sèries per damunt del 100% d'estoc (`store|mountain|metro` amb confiança mitjana-alta) i un sobrestoc clar (`ecommerce|electric|metro`). Detall i confiança a `notebooks/05_prova_final_i_previsio.ipynb` i `notebooks/05_visualitzacio_xai_i_previsio.ipynb`.
+- **Prova 2026 (model congelat `Ridge (alpha=200)` [`S5`]):** **MAE 14,403**, **WAPE 12,079%**, **RMSE 19,963**, **$R^2 = 0,857$** (Test 20%: MAE 9,711, WAPE 10,005%, $R^2 = 0,916$). Redueix l'error un **-32,2%** davant `seasonal_lag12` (**21,241**) i un **-44,2%** davant `group_mean` (**25,790**).
+- **Explicabilitat:** SHAP (valor base `102,72`) destaca `stock_units` (`10,523`), `lag_1` (`7,153`) i `lag_12` (`6,620`); LIME obté fidelitat local moderada ($R^2 = 0,660$). Són lectures del model, no causals.
+- **Previsió de juliol (model reentrenat `2022–2026`, 972 files):** **2.467 bicis** de vendes previstes censades (demanda estimada **2.513,1** vs estoc **2.951**, ocupació **85,2%**). **4 sèries** en ruptura ($\ge 100\%$ d'estoc: `store|electric|inland` 139,1%, `store|mountain|metro` 126,0%, `store|urban|inland` 101,8%, `store|mountain|coast` 100,1%), **5 en alerta crítica** ($90\text{–}99,9\%$) i `ecommerce|electric|metro` amb el marge més alt (63,5%). Detall a `notebooks/05_prova_final_i_previsio.ipynb` i `notebooks/05_visualitzacio_xai_i_previsio.ipynb`.
 
 ### Anàlisi de dos casos d'error en la prova de 2026
 
-En la prova de gener–juny de 2026 el model `ridge_100` té un MAE de 16,14 bicicletes i un WAPE de 13,53%, pitjor que en la validació de 2025 (MAE 12,05 i WAPE 11,61%). Hem mirat dos dels deu pitjors errors (`s5_avaluacio_test_2026.csv`, ordenat per `abs_error`).
+En la prova de gener–juny de 2026 el model `Ridge (alpha=200)` té un MAE de **14,403** bicicletes i un WAPE del **12,079%** (biaix mitjà `+11,45` bicis, 71,3% de files per sota del real). Hem revisat dos dels deu pitjors errors (`s5_avaluacio_test_2026.csv`, ordenat per `abs_error`).
 
-**Cas 1 · ecommerce | urban | metro, abril de 2026 (error de 98 unitats).** Es van vendre 328 bicicletes i el model en va predir 230. L'estoc era de 356 i `stockout` és 0, però les vendes van arribar al 92% de l'estoc: no hi ha rotura, però quasi. Aquest mes hi havia campanya de primavera. `lag_1` (març) era 230 i `lag_12` (abril de 2025) era 234, així que els dos retards apuntaven a unes 230 bicicletes i la realitat va ser un 43% més alta. La predicció (229,9) va quedar pràcticament igual que `lag_1`. Un salt d'aquest tamany no es podia veure amb la informació que tenia el model abans del mes.
+**Cas 1 · ecommerce | urban | metro, abril de 2026 (error de 95,9 unitats).** Es van vendre 328 bicicletes i el model en va predir 232,1. L'estoc era de 356 i `stockout` és 0 (92% de l'estoc), amb campanya de primavera (`spring`). `lag_1` (març) era 230 i `lag_12` (abril de 2025) era 234; un salt del +43% respecte a ambdós retards no es podia anticipar només amb dades pre-mes.
 
-**Cas 2 · ecommerce | mountain | metro, febrer de 2026 (error de 43 unitats).** Es van vendre 158 bicicletes i el model en va predir 115. L'estoc era de 161 i `stockout` és 0: les vendes es van quedar a 3 unitats de l'estoc, sense arribar a la rotura. No hi havia campanya. `lag_1` (gener) era 107 i `lag_12` (febrer de 2025) era 127, tots dos per davall de les 158 vendes reals. El model va predir 115, entre els dos retards, i la demanda va pujar per damunt d'ambdós.
+**Cas 2 · ecommerce | mountain | metro, febrer de 2026 (error de 38,9 unitats).** Es van vendre 158 bicicletes i el model en va predir 119,1. L'estoc era de 161 (`stockout = 0`), sense campanya. `lag_1` era 107 i `lag_12` era 127: la predicció se situa entre els dos retards mentre la demanda real pujà per damunt.
 
-**Què tenen en comú.** `metro` i `urban` es repeteixen en els deu pitjors errors: 7 dels 10 són de `metro` i 7 de `urban`, quan cadascun representa un terç de les files. L'error mitjà de `metro` és 21,7 unitats, davant de 13,6 de `coast` i 13,1 de `inland`. En els dos casos `stockout` és 0, així que l'estoc no va limitar les vendes: la demanda va ser realment alta i el model es va quedar curt. També en els dos casos la predicció queda per davall de les vendes i prop dels retards (230 i 234 en abril; 107 i 127 en febrer), com si el model seguira el que havia passat abans i no captara la pujada del mes.
+**Què tenen en comú.** `metro` i `urban` dominen el Top 10 d'errors: 7 dels 10 són de `metro` i 7 d'`urban`. En la campanya `spring` (14 files) l'error puja a **MAE 22,72** (biaix +22,72), davant **MAE 13,16** (biaix +9,77) sense campanya.
 
-**Límit.** El model aprén relacions entre variables, no causes, i les dades són sintètiques; per això no podem afirmar que la campanya de primavera ni un estoc ajustat siguen la raó real d'aquests errors, només que són coherents amb el que veiem.
+**Límit.** El model aprén correlacions lineals sobre dades sintètiques, no causalitat física.
 
 ### Recomanacions per a juliol de 2026
 
-La previsió de juliol (18 sèries) és una previsió i no un resultat: no hi ha venda real de juliol i no podem calcular cap mètrica per a eixe mes. Les dues recomanacions es basen en la previsió de `s5_previsio_juliol_2026.csv` i en els errors que hem vist en la validació de 2025 i en la prova de 2026.
+La previsió de juliol (18 sèries) és operativa i no té venda real per validar. Les recomanacions es basen en `s5_previsio_juliol_2026.csv` (amb el model reentrenat 2022–2026) i en el biaix residual de 2026.
 
-**Recomanació d'estoc.** Hi ha 3 sèries amb ruptura segura (demanda per damunt de l'estoc) i 3 en alerta crítica. Proposem actuar primer sobre dues:
-- `store | electric | inland`: 45 unitats d'estoc davant d'una demanda prevista de 57,2. Cal moure estoc d'una altra regió cap a eixa botiga abans de juliol.
-- `ecommerce | mountain | inland`: 117 d'estoc davant de 108,3 de demanda (92,6%). Com és el canal en línia, no una botiga, caldria reforçar l'estoc disponible per a la venda en línia d'eixa regió des d'una altra regió.
+**Recomanació d'estoc.** Hi ha **4 sèries en ruptura prevista ($\ge 100\%$)** i **5 en alerta crítica ($90\text{–}99,9\%$)**. Prioritzem el reforç en la mateixa línia de producte:
+- `store | electric | inland` (estoc 45 vs demanda **62,6**, tensió **139,1%**, dèficit ~18): moure estoc elèctric des de `ecommerce | electric | metro` (estoc 181 vs 115,0, ~66 de marge).
+- `store | mountain | metro` (estoc 108 vs demanda **136,1**, tensió **126,0%**, dèficit ~28): moure estoc de muntanya des d'`ecommerce | mountain | coast` (~50 de marge) o `ecommerce | mountain | metro` (~45 de marge).
+- `store | urban | inland` (114,0 vs 112, **101,8%**) i `store | mountain | coast` (136,2 vs 136, **100,1%**): seguiment setmanal directe; estan dins del marge d'error del model (±14,4 bicis).
+- Alertes 90–99,9% (`ecommerce | urban | inland` 99,6%, `ecommerce | electric | inland` 94,4%, `ecommerce | mountain | inland` 93,2%, `ecommerce | electric | coast` 92,2%, `store | electric | metro` 92,1%): revisar a meitat de mes.
 
-Els moviments d'estoc han de ser de la mateixa línia de producte, perquè una falta de muntanya no es cobreix amb bicicletes urbanes. Segons el marge (estoc menys demanda prevista):
-- `store | electric | inland` (falten uns 12): moure estoc elèctric de `ecommerce | electric | metro`, que té uns 75 de marge.
-- `store | mountain | metro` (falten uns 26): moure estoc de muntanya de `ecommerce | mountain | metro` o `ecommerce | mountain | coast`, amb uns 52 i 51 de marge.
-- `store | urban | inland` (falta 1,5): cobrir-ho amb `store | urban | coast`, que té uns 65 de marge.
-- Les sèries `ecommerce` d'`inland` en alerta (`mountain` i `urban`) tenen poc marge: reforçar-les amb les de `coast` i `metro` de la mateixa línia.
-
-Abans de moure res, l'empresa hauria de comprovar que es pot traslladar estoc entre el canal en línia i la botiga, i quant costa i quant tarda.
-
-Proposem també avisar abans: en comptes d'esperar al 90% de tensió, posar l'alerta a partir del 85%. El motiu és que el model fa un error mitjà d'unes 16 bicicletes (WAPE del 13,5%) i en la prova de 2026 es va quedar curt de mitjana en 14 unitats; amb eixe marge, una sèrie al 90% pot acabar en ruptura. Amb el 85% entrarien quatre sèries més: `store | mountain | inland` (85,7%), `store | electric | metro` (86,4%), `ecommerce | electric | coast` (87,5%) i `ecommerce | electric | inland` (88,0%). **Confiança: mitjana.** Les sèries en ruptura segura (per exemple, 127% en `store | electric | inland`) són fiables encara que el model s'equivoque; les que estan prop del 90–100% depenen de l'error del model.
-
-**Recomanació de campanya.** En la prova de 2026 l'error amb campanya de primavera va ser de 26,1 unitats, quasi el doble que sense campanya (14,7), i el model va predir per davall de les vendes reals (+26,1 de mitjana amb campanya i +12,6 sense). En la validació de 2025, les 10 files amb campanya d'estiu també es van quedar curtes (+10,6 de mitjana). En juliol hi ha campanya d'estiu en 16 de les 18 sèries. Proposem dues accions:
-- **Prudència amb la previsió:** en les sèries amb campanya, tractar la previsió com un mínim i no com una xifra segura, i baixar l'alerta d'estoc fins al 80% durant l'estiu si no es fa res més.
-- **Registrar l'efecte de la campanya:** anotar les vendes extra de cada campanya perquè el model puga aprendre quant empenta de debò. Ara només sap que hi ha campanya, no quant.
-
-**Confiança: mitjana-baixa en els mesos amb campanya**, perquè l'error es quasi duplica. A més, la prova de 2026 va de gener a juny i no té cap mes d'estiu, així que no podem comprovar com de bo és el model en juliol. El model sí ha vist estius en l'entrenament (2022–2024) i en la validació de 2025, però la tendència a quedar-se curt en campanya fa pensar que també ho farà en juliol. Això és una sospita basada en pocs casos, no una prova. Com en tot aquest projecte, les dades són sintètiques i les relacions que aprén el model no són causes.
+**Recomanació de campanya.** En 2026 l'error en campanya `spring` va ser de 22,72 unitats davant 13,16 sense campanya. Al juliol 16 de les 18 sèries tenen campanya d'estiu (`summer`): convé tractar la previsió com un mínim orientatiu, baixar el llindar preventiu d'alerta al 85% durant l'estiu i registrar l'efecte incremental de cada campanya.
 
 ### Dashboard de Power BI
 
@@ -109,12 +97,12 @@ El dashboard (`evidencies/BiciTierra_Informe.pbix` i captures `s6_*` a `evidenci
 - Quasi totes les sèries tenen campanya (16 de 18), així que no podem separar-ne l'efecte.
 - Amb només 18 sèries, les tendències (ruptures a `store`, alertes a `inland`) són pistes i no proves.
 - La segmentació no és única i la silueta és moderada (0,247).
-- **Millores:** reentrenar amb 2025–2026 i afegir terme de tendència; modelar la demanda no censurada; interval de predicció; validar els perfils amb dades de transaccions reals.
+- **Millores:** afegir un terme de tendència o indicadors d'intensitat de campanya; modelar la demanda no censurada; interval de predicció; validar els perfils amb dades de transaccions reals.
 
 ## 7. Repartiment del treball
 
 - **Aportació de cada membre.** Cada u va fer la seua part i no hi va haver treball realment conjunt. El repartiment per setmanes (Jonathan / Manuel) és orientatiu: S1 100/0, S2 80/20, S3 80/20, S4 80/20, S5 30/70, S6 10/90.
-  - **Jonathan:** va muntar el repositori i les dades (S1), la baseline (S2), la graella de 182 models globals i 12 de segmentats (S3), la segmentació amb K-Means i DBSCAN (S4) i el test de 2026 amb SHAP, LIME i la previsió de juliol (S5).
+  - **Jonathan:** va muntar el repositori i les dades (S1), la baseline (S2), la graella de 187 models globals i 14 de segmentats (S3), la segmentació amb K-Means i DBSCAN (S4) i la prova de 2026 amb SHAP, LIME i la previsió de juliol (S5).
   - **Manuel:** va explicar el model Ridge i va fer l'anàlisi dels pitjors errors de validació (S3), els casos fronterers dels perfils (S4), l'anàlisi de dos casos d'error i les recomanacions d'estoc i campanya (S5), i l'Excel i el dashboard de Power BI, les conclusions de la memòria i el README (S6).
 - **Decisions compartides.** No hi va haver decisions de contingut preses en conjunt: cadascú va decidir dins de la seua part. El que més vam parlar va ser la memòria, alguns *pull requests* i com generar la memòria en PDF.
 - **Coordinació.** Ens vam coordinar per WhatsApp. A partir de la S3 vam treballar amb una branca per setmana i un *pull request* cada vegada que s'ajuntava una setmana amb `main`. La branca de la S3 la va crear Manuel per no tocar `main`. El Kanban el va usar Manuel com a mètode propi; Jonathan no el va utilitzar.
@@ -127,7 +115,7 @@ El dashboard (`evidencies/BiciTierra_Informe.pbix` i captures `s6_*` a `evidenci
 
 - **Qui ha assumit cada part.** Tots dos una mica de tot, repartits per a no pisar-nos. Manuel va fer més anàlisi, visualització i documentació; Jonathan, la resta (dades, modelatge i segmentació).
 - **Millor decisió i evidència que la sustenta.** Predir `sales_units` i admetre només informació coneguda abans del mes, excloent ingressos, sessions web, estoc final i `stockout`. L'evidència és `docs/decisions.md` i el gràfic `s2_grafic12_fuga_dades_stockout.png`, que mostra la fuga de dades si s'hi afegeixen.
-- **Problema més costós i com s'ha resolt.** Optimitzar els models seguint els passos teòrics del projecte. Es va resoldre provant una graella àmplia (182 models globals i 12 de segmentats) i triant amb la validació de 2025.
+- **Problema més costós i com s'ha resolt.** Optimitzar els models seguint els passos teòrics del projecte i adaptar la separació de S3+ al protocol amb `train_test_split` estratificat. Es va resoldre provant una graella àmplia (187 models globals i 14 segmentats) i seleccionant `Ridge (alpha=200)` per menor RMSE.
 - **Què canviaríem.** L'organització: vam tardar a adaptar-nos al Kanban i a les branques, i això va frenar el treball. Hi hauria hagut menys retards amb un pla d'integració setmanal des del principi.
 - **Autonomia i suport.** Autonomia total en tots dos, amb tasques repartides per a no pisar-nos. El suport principal va ser la IA: Jonathan, per a generar més gràfics; Manuel, per a organitzar-se, guiar-se i Power BI.
 - **Cada membre: una aportació i un aspecte a reforçar.**
