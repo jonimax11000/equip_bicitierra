@@ -6,7 +6,7 @@
 | ------- | --------------- | --------------------------|
 | 1       | Curs 2026-2027  | CP1 completat             |
 | 2       | Curs 2026-2027  | CP2 completat             |
-| 3       | Curs 2026-2027  | Completada (model triat: `ridge_100`) |
+| 3       | Curs 2026-2027  | Completada (model canònic: `Ridge(alpha=200)` [`S5_top_correlacio`]) |
 | 4       | Curs 2026-2027  | CP3 completat (K-Means, k=4) |
 | 5       | Curs 2026-2027  | Completada (test 2026 i previsió de juliol) |
 | 6       | Curs 2026-2027  | En curs (CP4: dashboard fet; memòria a mitges; defensa pendent) |
@@ -48,7 +48,7 @@ Notebooks **principals** (els que sostenen els resultats):
 2. `notebooks/02_preparacio_baseline.ipynb` (S2 · CP2 · particions i baselines)
 3. `notebooks/prova_visualitzacio.ipynb` (S2 · diagnòstic visual de baselines)
 4. `notebooks/02_modelatge_baseline.ipynb` (S3 · Ridge amb NumPy)
-5. `notebooks/03_modelatge_sklearn.ipynb` (S3 · 182 models globals + 12 segmentats)
+5. `notebooks/03_modelatge_sklearn.ipynb` (S3 · 187 models globals + 14 segmentats amb split 80/20 estratificat)
 6. `notebooks/03_visualitzacio_models.ipynb` (S3 · gràfics d'evidència)
 7. `notebooks/04_segmentacio_clients.ipynb` (S4 · CP3 · K-Means)
 8. `notebooks/04_visualitzacio_clusters.ipynb` (S4 · gràfics de segments)
@@ -81,12 +81,12 @@ es documenta ací i s'adapta al notebook. No s'usen rutes absolutes locals.
 - [x] S2 · CP2 — Preparació, baselines i visualització (`docs/CP2.md`)
 - [x] S3 — Entrenament i comparació de models (`docs/CP3.md`)
 - [x] S4 · CP3 — Segmentació i perfils (`docs/CP3.md`)
-- [x] S5 — Prova final 2026 i previsió de juliol (`docs/decisions.md`, D11)
-- [ ] S6 · CP4 — Dashboard, memòria i defensa (dashboard fet, memòria a mitges, defensa pendent)
+- [x] S5 — Prova final 2026 i previsió de juliol (`docs/decisions.md`, D11 i D12)
+- [ ] S6 · CP4 — Dashboard, memòria i defensa (dashboard fet, memòria actualitzada, defensa pendent)
 
 ## Conclusions principals
 
-- `ridge_100` bat les referències en validació 2025 (MAE 12.05) i en test 2026 (MAE 16.14, WAPE 13.53%).
-- En 2026 el model **infrapredicix** (biaix +14.3 bicis), sobretot en campanya `spring`; no s'ha reentrenat amb 2025.
-- Els 4 segments de clients (K-Means) tenen una separació modesta (silueta 0.247), però estable (ARI > 0.99).
-- La previsió de juliol és orientativa: error típic ±16 bicis.
+- `Ridge (alpha=200)` sobre `S5_top_correlacio` bat les referències en Test 20% aleatori estratificat (`MAE 9,711`, `WAPE 10,005%`, `RMSE 13,173`) i en Prova 2026 (`MAE 14,403`, `WAPE 12,079%`, `R² 0,857`).
+- En 2026 el model manté una infrapredicció moderada (biaix `+11,45` bicis), concentrada sobretot en la campanya `spring` (abril i maig).
+- Per a juliol 2026 es reentrena el mateix pipeline sobre tot `2022–2026` (`972` files), preveient `2.467` bicicletes censades (4 ruptures i 5 alertes crítiques).
+- Els 4 segments de clients (K-Means) tenen una separació modesta (silueta `0,247`), però estable (`ARI > 0,99`).

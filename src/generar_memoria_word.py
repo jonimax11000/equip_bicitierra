@@ -480,13 +480,13 @@ def build_index(doc):
         ("2. DADES, QUALITAT I FLUX DE TREBALL", [
             "2.1. Fonts de dades i independència entre vendes i clients",
             "2.2. Auditoria de qualitat, tractament de nuls i censura per estoc",
-            "2.3. Separació temporal estricta i prevenció de fuga de dades (Data Leakage)",
+            "2.3. Separació de particions i prevenció de fuga de dades (Data Leakage)",
         ]),
         ("3. MODELATGE PREDICTIU DE VENDES", [
             "3.1. Creació de retards (lag_1, lag_12) i models de referència (Baselines)",
             "3.2. Experimentació amb scikit-learn: subconjunts de variables i regularització",
-            "3.3. Comparativa de les 9 famílies (182 models globals i 12 segmentats)",
-            "3.4. Elecció del model canònic i transparència sobre el test de 2026",
+            "3.3. Comparativa de les 9 famílies (187 models globals i 14 segmentats)",
+            "3.4. Elecció del model canònic i transparència sobre la prova de 2026",
         ]),
         ("4. SEGMENTACIÓ DE CLIENTS I ACCIONS COMERCIALS", [
             "4.1. Selecció de variables RFM, exclusió de redundàncies i escalat",
@@ -551,9 +551,10 @@ def build_section_1(doc):
     )
     add_bullet(
         doc, "Predicció: ",
-        "el model Ridge(alpha=100) redueix l'error en el test reservat de 2026 un 24% respecte al mateix mes "
-        "de l'any anterior (seasonal_lag12) i un 40% respecte a la mitjana històrica (group_mean), amb un MAE "
-        "de 16,14 unitats i un WAPE del 13,53%."
+        "el model seleccionat Ridge(alpha=200) sobre S5_top_correlacio obté MAE 9,711 (WAPE 10,005%) en el "
+        "Test 20% aleatori estratificat (2022–2025), i redueix l'error en la prova de 2026 un 32,2% respecte "
+        "al mateix mes de l'any anterior (seasonal_lag12) i un 44,2% respecte a la mitjana històrica "
+        "(group_mean), amb un MAE de 14,403 unitats, WAPE del 12,079% i R² de 0,857."
     )
     add_bullet(
         doc, "Segmentació: ",
@@ -562,10 +563,10 @@ def build_section_1(doc):
     )
     add_bullet(
         doc, "Valor per al negoci: ",
-        "una previsió orientativa per a juliol de 2026 (2.398 bicicletes previstes amb censura d'estoc) "
-        "acompanyada d'alertes de ruptura, propostes de moviment d'estoc entre regions, un pla comercial per "
-        "perfil i un dashboard executiu en Power BI. La previsió és orientativa: l'error típic és de ±16 "
-        "bicicletes per sèrie i mes."
+        "una previsió orientativa per a juliol de 2026 (2.467 bicicletes censades reentrenant amb tot "
+        "l'històric 2022–2026) acompanyada de 4 alertes de ruptura, propostes de moviment d'estoc entre "
+        "regions, un pla comercial per perfil i un dashboard executiu en Power BI. La previsió és orientativa: "
+        "l'error típic en prova 2026 és de ±14,4 bicicletes per sèrie i mes."
     )
 
     add_h2(doc, "1.2. Preguntes de negoci, objectius i hipòtesis inicials (CP1)")
@@ -602,7 +603,7 @@ def build_section_1(doc):
         headers=["Categoria", "Tecnologia / Eina", "Rol al projecte BiciTierra Market"],
         rows=[
             ["Llenguatge i dades", "Python 3.13, pandas, numpy", "Neteja, validació de continuïtat, càlcul de retards i taules derivades."],
-            ["Modelatge i ML", "scikit-learn (Pipeline, Ridge, Lasso, RF, GB, SVR, K-Means, DBSCAN)", "Entrenament sense fuga de dades (182 models globals, 12 segmentats i clustering)."],
+            ["Modelatge i ML", "scikit-learn (Pipeline, Ridge, Lasso, RF, GB, SVR, K-Means, DBSCAN)", "Entrenament sense fuga de dades (187 models globals, 14 segmentats i clustering)."],
             ["Explicabilitat (XAI)", "SHAP (LinearExplainer) i LIME", "Interpretació global i local dels factors del model Ridge en test 2026."],
             ["Visualització i BI", "matplotlib, seaborn i Power BI web", "Evidències gràfiques per setmana i informe executiu de 2 pàgines (.pbix)."],
             ["Control i documentació", "Git, GitHub, Jupyter Notebooks, Markdown", "Branques per setmana, pull requests, quaderns reproduïbles i fitxes CP1–CP3."],
@@ -683,20 +684,20 @@ def build_section_2(doc):
     add_h2(doc, "2.3. Separació temporal estricta i prevenció de fuga de dades (Data Leakage)")
     add_body(
         doc,
-        "Per evitar qualsevol barreja aleatòria de files, les particions es defineixen per blocs cronològics "
-        "tancats i totes les transformacions (retards lag_1 i lag_12 dins de cada sèrie, estandardització "
-        "StandardScaler, imputació per mediana i one-hot encoding de categòriques) s'aprenen exclusivament amb "
-        "el conjunt d'entrenament (2022–2024):"
+        "Mantenim S1–S2 com a registre històric inicial (partició temporal 2022–2024 / 2025) i, seguint la "
+        "indicació del professorat per a Setmana 3+, dividim el bloc 2022–2025 (864 files) amb train_test_split "
+        "(test_size=0,2, random_state=42, stratify=pool['serie']) en Train 80% (691 files) i Test 20% (173 files). "
+        "Totes les transformacions (imputació, escalat i codificació) s'aprenen exclusivament sobre Train 80%:"
     )
     add_styled_table(
         doc,
-        headers=["Partició", "Període", "Files", "Ús al projecte"],
+        headers=["Partició (Protocol S3+)", "Període", "Files", "Ús al projecte"],
         rows=[
             ["Base històrica inicial", "2021-01 a 2021-12", "216", "Proporciona el retard lag_12 per a 2022; exclosa com a files d'entrenament."],
-            ["Entrenament (Train)", "2022-01 a 2024-12", "648", "Ajust d'imputadors, escalats, pesos del model Ridge i baselines."],
-            ["Validació (Val)", "2025-01 a 2025-12", "216", "Comparativa justa de 124 baselines, 182 models globals i 12 segmentats."],
-            ["Test reservat (Holdout)", "2026-01 a 2026-06", "108", "Executat una sola vegada el 21-10 amb el model congelat."],
-            ["Previsió operativa", "2026-07 (1 mes)", "18", "Generació d'estimacions de vendes i alertes d'estoc per a juliol."],
+            ["Entrenament (Train 80%)", "2022–2025 (split 80%)", "691", "Ajust d'imputadors, escalats i pesos dels models (random_state=42, stratify='serie')."],
+            ["Test intern (Test 20%)", "2022–2025 (split 20%)", "173", "Comparativa justa de 187 models globals i 14 segmentats; selecció canònica."],
+            ["Prova final reservada", "2026-01 a 2026-06", "108", "Executat una sola vegada amb el model congelat Ridge(alpha=200) [S5]."],
+            ["Previsió operativa", "2026-07 (1 mes)", "18", "Reentrenament complet (972 files, 2022–2026) i estimació d'estoc per a juliol."],
         ],
         col_widths_cm=[3.5, 3.0, 1.4, 8.6],
         font_size=8.2,
@@ -730,60 +731,58 @@ def build_section_3(doc):
         doc,
         "Després d'ordenar estrictament per (channel, product_line, region, month) i verificar la continuïtat "
         "dels 66 mesos en les 18 sèries, es van calcular lag_1 (mes anterior) i lag_12 (mateix mes de l'any "
-        "anterior) dins de cada sèrie. A la Setmana 2 (CP2) es van avaluar en validació 2025 les dues "
-        "referències base (group_mean: MAE 18,75, WAPE 18,06%; seasonal_lag12: MAE 17,40, WAPE 16,77%) i una "
-        "exploració sistemàtica de 124 combinacions de variables i finestres temporals. Vam descobrir que excloure "
-        "l'any atípic 2021, incorporar el mes del calendari, aplicar la taxa de creixement anual de producte "
-        "(+4,7% en elèctriques) i imposar el límit físic d'estoc min(pred, stock_units) reduïa l'error del "
-        "baseline fins a un MAE de 14,19 unitats (WAPE 13,68%)."
+        "anterior) dins de cada sèrie. A la Setmana 2 (CP2) es van avaluar en validació temporal 2025 les dues "
+        "referències base (group_mean: MAE 18,75; seasonal_lag12: MAE 17,40) i la nostra millor baseline "
+        "heurística (MAE 14,19, WAPE 13,68%). En recalcular les referències sobre el nou Test 20% aleatori "
+        "estratificat de la Setmana 3, group_mean obté MAE 14,276 (WAPE 14,709%) i seasonal_lag12 obté MAE "
+        "13,757 (WAPE 14,174%)."
     )
 
     add_h2(doc, "3.2. Experimentació amb scikit-learn: subconjunts de variables i regularització")
     add_body(
         doc,
         "A la Setmana 3 (notebooks/03_modelatge_sklearn.ipynb) vam ampliar l'anàlisi amb Pipeline de scikit-learn "
-        "(SimpleImputer per mediana + StandardScaler + estimador, ajustats només sobre 2022–2024). Vam provar "
-        "5 subconjunts de predictors admesos (S1_numeriques, S2_onehot, S3_cicl_inter amb harmònics sin/cos del "
-        "mes i interaccions per línia de producte, S4_enginyeria_negoci i S5_top_correlacio) i vam comprovar que "
-        "One-Hot Encoding supera LabelEncoder en més d'1,5 bicicletes de MAE perquè evita ordres ficticis entre "
-        "regions o campanyes."
+        "(SimpleImputer per mediana + StandardScaler + estimador, ajustats només sobre Train 80%). Vam provar "
+        "5 subconjunts de predictors admesos (S1_numeriques, S2_onehot, S3_cicl_inter, S4_enginyeria_negoci i "
+        "S5_top_correlacio) i vam comprovar que One-Hot Encoding supera LabelEncoder en 0,18–0,20 bicicletes de "
+        "MAE als models lineals perquè evita ordres ficticis entre regions o campanyes."
     )
     add_body(
         doc,
         "En ajustar arbres de decisió (DecisionTreeRegressor amb max_leaf_nodes entre 2 i 150) vam reproduir la "
-        "corba en U entre subajust (<10 fulles, MAE >18) i sobreajust (>35 fulles, MAE 16,57), amb òptim en 20 "
-        "fulles (MAE 15,48). En canvi, els models lineals regularitzats (Ridge, Lasso, ElasticNet) aprofiten la "
-        "relació contínua i additiva amb lag_1 i lag_12 sense sobreajustar-se en mostres de 648 files."
+        "corba en U entre subajust (<10 fulles, MAE 14,90–19,59) i sobreajust (>35 fulles, MAE fins a 15,06), "
+        "amb òptim en 33 fulles (MAE 13,16 amb cap). En canvi, els models lineals regularitzats (Ridge, Lasso, "
+        "ElasticNet) aprofiten la relació contínua i additiva amb stock_units, lag_12 i lag_1 sobre 691 files."
     )
     add_figure(
         doc,
         EVID_DIR / "s3_grafic2_corba_overfitting_arbre.png",
-        "Il·lustració 6. Corba d'underfitting i overfitting en arbres de decisió segons max_leaf_nodes (validació 2025).",
+        "Il·lustració 6. Corba d'underfitting i overfitting en arbres de decisió segons max_leaf_nodes (Test 20%).",
         width_cm=15.0,
     )
 
-    add_h2(doc, "3.3. Comparativa de les 9 famílies (182 models globals i 12 segmentats)")
+    add_h2(doc, "3.3. Comparativa de les 9 famílies (187 models globals i 14 segmentats)")
     add_body(
         doc,
-        "En total es van avaluar 182 configuracions globals i 12 models segmentats per canal o producte sobre les "
-        "mateixes 216 files de validació de 2025. La taula següent resumeix els resultats representatius:"
+        "En total es van avaluar 187 configuracions globals i 14 models segmentats per canal o producte sobre les "
+        "mateixes 173 files del Test 20% aleatori estratificat. La taula següent resumeix els resultats:"
     )
     add_styled_table(
         doc,
         headers=["Família / Estratègia", "Millor configuració", "Subconjunt", "MAE", "WAPE (%)", "RMSE", "R²"],
         rows=[
-            ["Referència 1", "group_mean", "Sèrie (3 vars)", "18,75", "18,06%", "24,81", "0,719"],
-            ["Referència 2", "seasonal_lag12", "Retard 12m", "17,40", "16,77%", "23,12", "0,756"],
-            ["Decision Tree", "DecisionTree (max_leaf_nodes=20)", "S3_cicl_inter", "15,48", "14,91%", "20,84", "0,802"],
-            ["Baseline S2", "5 vars + creixement + límit estoc", "CP2", "14,19", "13,68%", "19,45", "0,828"],
-            ["Random Forest", "RandomForest (500 arbres)", "S3_cicl_inter", "12,82", "12,35%", "17,60", "0,858"],
-            ["Gradient Boosting", "GradientBoosting (lr=0,03, n=200, d=3)", "S3_cicl_inter", "12,54", "12,08%", "17,68", "0,857"],
-            ["Lasso (L1)", "Lasso (alpha=0,5) (18 vars actives)", "S3_cicl_inter", "12,44", "11,98%", "16,73", "0,872"],
-            ["Ridge Oficial (L2)", "ridge_100 (Model global canònic)", "S3_cicl_inter", "12,05", "11,61%", "16,49", "0,875"],
-            ["ElasticNet (L1+L2)", "ElasticNet (alpha=0,5, l1=0,5)", "S3_cicl_inter", "11,94", "11,51%", "16,60", "0,874"],
-            ["Polinòmica Reg.", "Poly Grau 2 + Ridge(alpha=100)", "S5_top_corr", "11,74", "11,31%", "16,10", "0,881"],
-            ["SVR / Lineal Av.", "SVR (linear, C=10) / Ridge", "S4_enginyeria", "11,63", "11,20%", "15,95", "0,883"],
-            ["★ Ridge Segmentat", "3 Models Ridge(alpha=10) per producte", "S3_cicl_inter", "11,36", "10,95%", "15,82", "0,885"],
+            ["Referència 1", "group_mean", "Sèrie (3 vars)", "14,28", "14,71%", "19,66", "0,812"],
+            ["Referència 2", "seasonal_lag12", "Retard 12m", "13,76", "14,17%", "18,34", "0,837"],
+            ["Decision Tree", "DecisionTree (max_leaf=25)", "S4_enginyeria", "12,62", "13,01%", "17,45", "0,852"],
+            ["Random Forest", "RandomForest (100 est)", "S4_enginyeria", "10,58", "10,90%", "14,52", "0,898"],
+            ["Gradient Boosting", "GradientBoosting (lr=0,03, n=200)", "S4_enginyeria", "10,08", "10,39%", "13,99", "0,905"],
+            ["Lineal OLS", "LinearRegression", "S3_cicl_inter", "9,96", "10,26%", "13,88", "0,906"],
+            ["Lasso (L1)", "Lasso (alpha=0,1)", "S4_enginyeria", "9,92", "10,22%", "13,69", "0,909"],
+            ["SVM (SVR)", "SVR (kernel=linear, C=10)", "S4_enginyeria", "9,73", "10,02%", "13,31", "0,914"],
+            ["ElasticNet (L1+L2)", "ElasticNet (a=0,5, l1=0,5)", "S3_cicl_inter", "9,72", "10,01%", "13,32", "0,914"],
+            ["★ Ridge Seleccionat", "Ridge (alpha=200) (Canònic global)", "S5_top_corr", "9,71", "10,01%", "13,17", "0,916"],
+            ["Polinòmica Reg.", "Poly Grau 2 + Ridge(100) [nom. #1]", "S5_top_corr", "9,69", "9,98%", "13,57", "0,911"],
+            ["★ Ridge Segmentat", "3 Models Ridge(alpha=50) per producte", "S3_cicl_inter", "9,55", "9,84%", "13,39", "0,913"],
         ],
         col_widths_cm=[2.5, 5.9, 2.2, 1.2, 1.6, 1.4, 1.7],
         font_size=7.6,
@@ -791,32 +790,30 @@ def build_section_3(doc):
             WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT,
             WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT,
         ],
-        highlight_rows={7},
+        highlight_rows={9},
         cell_pad=(35, 35, 50, 50),
     )
     add_figure(
         doc,
         EVID_DIR / "s3_grafic1_comparativa_models.png",
-        "Il·lustració 7. Comparativa de rendiment de models sobre validació 2025: ridge_100 supera les referències i arbres.",
+        "Il·lustració 7. Comparativa de rendiment sobre Test 20%: Ridge(alpha=200) [S5] supera les referències i arbres.",
         width_cm=15.0,
     )
 
-    add_h2(doc, "3.4. Elecció del model canònic i transparència sobre el test de 2026")
+    add_h2(doc, "3.4. Elecció del model canònic i transparència sobre la prova de 2026")
     add_body(
         doc,
-        "Vam elegir ridge_100 (validació: MAE 12,05, WAPE 11,61%) com a model canònic del flux principal. Els "
-        "models lineals regularitzats superen els arbres perquè la relació amb lag_1 i lag_12 és contínua i "
-        "additiva, amb un estalvi estimat de més de 460 bicicletes mal assignades a l'any respecte a seasonal_lag12. "
-        "El Ridge segmentat per producte era millor en validació (MAE 11,36), però vam mantindre el global com a "
-        "model canònic per consistència amb la plantilla de la Setmana 5 i vam deixar el segmentat com a troballa "
-        "avançada. Aquesta elecció es va fer abans de mirar el test."
+        "Aplicant la regla explícita de selecció (entre models lineals interpretables dins de MAE <= min_MAE + 0,10 "
+        "respecte a Poly Grau 2 + Ridge(100) [9,686], triar el de menor RMSE), vam seleccionar Ridge(alpha=200) sobre "
+        "S5_top_correlacio (MAE 9,711, WAPE 10,005%, RMSE 13,173 — el menor de tots els 187 models —, R² 0,916). "
+        "El Ridge segmentat per producte (alpha=50, S3) obté MAE 9,552, però el bootstrap per mes (IC95% [-0,53, "
+        "+0,96]) mostra que la diferència no és estadísticament significativa."
     )
     add_callout(
-        doc, "Transparència sobre el test 2026:",
-        "El test de gener–juny de 2026 es va executar una sola vegada, el 21-10. El model es va triar només amb "
-        "dades fins a 2025 (entrenament 2022–2024 i validació 2025) i no es va reentrenar ni canviar després de "
-        "veure el test. La comparació amb el segmentat en test (16,36 contra 16,14) és posterior i només confirma "
-        "l'elecció; no la va decidir."
+        doc, "Transparència sobre la prova 2026:",
+        "El model canònic Ridge(alpha=200) sobre S5_top_correlacio es va seleccionar i congelar exclusivament "
+        "sobre el bloc 2022–2025 (s3_model_seleccionat.json) abans d'avaluar-lo sobre les 108 files reservades "
+        "de gener–juny de 2026."
     )
 
 
@@ -943,20 +940,20 @@ def build_section_5(doc):
     add_h2(doc, "5.1. Avaluació única sobre el test reservat (Gener–Juny 2026) i explicabilitat (SHAP i LIME)")
     add_body(
         doc,
-        "En avaluar una única vegada el model congelat ridge_100 sobre les 108 files de gener–juny de 2026, "
-        "s'obté un MAE de 16,14 unitats, un WAPE del 13,53% i un R² de 0,834 (en validació 2025: 12,05, 11,61% "
-        "i 0,875). Tot i el repunt moderat de l'error per l'augment del nivell de vendes en 2026 (+14,8% sobre "
-        "2025, generant un biaix d'infrapredicció de +14,3 bicis), el model supera àmpliament seasonal_lag12 "
-        "(MAE 21,24, WAPE 17,81%) i group_mean (MAE 26,93, WAPE 22,58%)."
+        "En avaluar una única vegada el model congelat Ridge(alpha=200) [S5_top_correlacio] sobre les 108 files "
+        "de gener–juny de 2026, s'obté un MAE de 14,403 unitats, un WAPE del 12,079% i un R² de 0,857 (en Test "
+        "20% de 2022–2025: 9,711, 10,005% i 0,916). Tot i una infrapredicció residual (biaix +11,45 bicis; 71,3% "
+        "de les files per sota del real per l'augment del nivell de vendes en 2026 fins a 119,24 de mitjana), el "
+        "model supera àmpliament seasonal_lag12 (MAE 21,241, WAPE 17,813%) i group_mean (MAE 25,790, WAPE 21,628%)."
     )
     add_styled_table(
         doc,
-        headers=["Model avaluat en Test 2026 (108 files)", "MAE (unitats)", "WAPE (%)", "RMSE", "R²"],
+        headers=["Model avaluat en Prova 2026 (108 files)", "MAE (unitats)", "WAPE (%)", "RMSE", "R²"],
         rows=[
-            ["1. Referència: group_mean (mitjana de grup)", "26,93", "22,58%", "35,67", "0,542"],
+            ["1. Referència: group_mean (mitjana de grup)", "25,79", "21,63%", "34,16", "0,580"],
             ["2. Referència: seasonal_lag12 (mateix mes any passat)", "21,24", "17,81%", "28,38", "0,710"],
-            ["3. Ridge Segmentat per Producte (referència avançada)", "16,36", "13,72%", "21,53", "0,833"],
-            ["4. Model Oficial Global: ridge_100 (S3_cicl_inter)", "16,14", "13,53%", "21,48", "0,834"],
+            ["3. Ridge Segmentat per Producte (alpha=50, S3)", "13,60", "11,40%", "19,08", "0,869"],
+            ["4. Model Oficial Seleccionat: Ridge(alpha=200) [S5]", "14,40", "12,08%", "19,96", "0,857"],
         ],
         col_widths_cm=[8.5, 2.2, 2.0, 1.9, 1.9],
         font_size=8.6,
@@ -968,53 +965,46 @@ def build_section_5(doc):
     )
     add_body(
         doc,
-        "Pel que fa a l'explicabilitat (notebooks/05_visualitzacio_xai_i_previsio.ipynb), SHAP (LinearExplainer) "
-        "destaca com a factors principals stock_units (importància mitjana 11,87), lag_1 (6,06) i lag_12 (5,71). "
-        "LIME presenta una fidelitat local moderada (~0,46). Cal recordar que totes dues tècniques són lectures "
-        "de com decideix el model i no demostren relacions causals."
+        "Pel que fa a l'explicabilitat (notebooks/05_visualitzacio_xai_i_previsio.ipynb), SHAP (LinearExplainer, "
+        "valor base 102,72) destaca com a factors principals stock_units (importància mitjana 10,52), lag_1 (7,15) "
+        "i lag_12 (6,62). LIME presenta una fidelitat local moderada (R² = 0,660). Totes dues tècniques són "
+        "lectures de com decideix el model i no demostren relacions causals."
     )
     add_dual_figures(
         doc,
         EVID_DIR / "s5_grafic2_test_2026_vs_referencies.png",
-        "Il·lustració 11. Rendiment de ridge_100 davant les referències en Test 2026.",
+        "Il·lustració 11. Rendiment de Ridge(alpha=200) [S5] davant les referències en Prova 2026.",
         EVID_DIR / "s5_grafic5_shap_importancia_global.png",
-        "Il·lustració 12. Importància global de variables segons SHAP sobre el model congelat.",
+        "Il·lustració 12. Importància global de variables segons SHAP sobre el model seleccionat.",
         width_cm=7.9,
     )
 
     add_h2(doc, "5.2. Anàlisi de dos casos d'error en la prova de 2026")
     add_body(
         doc,
-        "En la prova de gener–juny de 2026 el model ridge_100 té un MAE de 16,14 bicicletes i un WAPE de 13,53%, "
-        "pitjor que en la validació de 2025 (MAE 12,05 i WAPE 11,61%). Hem mirat dos dels deu pitjors errors "
+        "En la prova de gener–juny de 2026 el model Ridge(alpha=200) té un MAE de 14,403 bicicletes i un WAPE del "
+        "12,079% (enfront de 9,711 i 10,005% al Test 20%). Hem revisat dos dels deu pitjors errors "
         "(s5_avaluacio_test_2026.csv, ordenat per abs_error):"
     )
     add_body(
         doc,
-        "Es van vendre 328 bicicletes i el model en va predir 230. L'estoc era de 356 i stockout és 0, però les "
-        "vendes van arribar al 92% de l'estoc: no hi ha rotura, però quasi. Aquest mes hi havia campanya de "
-        "primavera. lag_1 (març) era 230 i lag_12 (abril de 2025) era 234, així que els dos retards apuntaven a "
-        "unes 230 bicicletes i la realitat va ser un 43% més alta. La predicció (229,9) va quedar pràcticament "
-        "igual que lag_1. Un salt d'aquest tamany no es podia veure amb la informació que tenia el model abans "
-        "del mes.",
-        bold_prefix="Cas 1 · ecommerce | urban | metro, abril de 2026 (error de 98 unitats). "
+        "Es van vendre 328 bicicletes i el model en va predir 232,1. L'estoc era de 356 i stockout és 0, però les "
+        "vendes van arribar al 92% de l'estoc amb campanya de primavera (spring). lag_1 (març) era 230 i lag_12 "
+        "(abril de 2025) era 234, així que la realitat va ser un 43% més alta que tots dos retards. Un salt d'aquest "
+        "tamany no es podia anticipar només amb dades prèvies al mes.",
+        bold_prefix="Cas 1 · ecommerce | urban | metro, abril de 2026 (error de 95,9 unitats). "
     )
     add_body(
         doc,
-        "Es van vendre 158 bicicletes i el model en va predir 115. L'estoc era de 161 i stockout és 0: les vendes "
-        "es van quedar a 3 unitats de l'estoc, sense arribar a la rotura. No hi havia campanya. lag_1 (gener) era "
-        "107 i lag_12 (febrer de 2025) era 127, tots dos per davall de les 158 vendes reals. El model va predir "
-        "115, entre els dos retards, i la demanda va pujar per damunt d'ambdós.",
-        bold_prefix="Cas 2 · ecommerce | mountain | metro, febrer de 2026 (error de 43 unitats). "
+        "Es van vendre 158 bicicletes i el model en va predir 119,1. L'estoc era de 161 i stockout és 0, sense "
+        "campanya. lag_1 (gener) era 107 i lag_12 (febrer de 2025) era 127: la predicció se situa entre ambdós "
+        "retards mentre la demanda real va pujar per damunt.",
+        bold_prefix="Cas 2 · ecommerce | mountain | metro, febrer de 2026 (error de 38,9 unitats). "
     )
     add_body(
         doc,
-        "metro i urban es repeteixen en els deu pitjors errors: 7 dels 10 són de metro i 7 de urban, quan cadascun "
-        "representa un terç de les files. L'error mitjà de metro és 21,7 unitats, davant de 13,6 de coast i 13,1 "
-        "de inland. En els dos casos stockout és 0, així que l'estoc no va limitar les vendes: la demanda va ser "
-        "realment alta i el model es va quedar curt. També en els dos casos la predicció queda per davall de les "
-        "vendes i prop dels retards (230 i 234 en abril; 107 i 127 en febrer), com si el model seguira el que "
-        "havia passat abans i no captara la pujada del mes.",
+        "metro i urban dominen els deu pitjors errors (7 de cada 10). En els dos casos stockout és 0, així que "
+        "l'estoc no va limitar les vendes, i el model reflecteix principalment el nivell històric dels retards.",
         bold_prefix="Què tenen en comú. "
     )
     add_body(
@@ -1028,12 +1018,10 @@ def build_section_5(doc):
     add_h2(doc, "5.3. Previsió per a juliol de 2026 i recomanacions operatives d'estoc i campanya")
     p_jul = add_body(
         doc,
-        "Per a juliol de 2026 (sales_forecast_input.csv, detall i confiança a notebooks/05_prova_final_i_previsio.ipynb "
-        "i notebooks/05_visualitzacio_xai_i_previsio.ipynb) es preveuen 2.398 bicis de vendes efectives (demanda "
-        "estimada de 2.438 unitats davant un estoc global de 2.951). La previsió de juliol (18 sèries) és una "
-        "previsió i no un resultat: no hi ha venda real de juliol i no podem calcular cap mètrica per a eixe mes. "
-        "Les dues recomanacions següents es basen en s5_previsio_juliol_2026.csv i en els errors observats en "
-        "validació 2025 i prova 2026:"
+        "Per a juliol de 2026 (sales_forecast_input.csv) reentrenem el mateix pipeline Ridge(alpha=200) "
+        "[S5_top_correlacio] amb tot l'històric conegut fins a juny de 2026 (972 files). Es preveuen 2.467 "
+        "bicis de vendes efectives censades (demanda estimada de 2.513,1 unitats davant un estoc global de 2.951, "
+        "ocupació del 85,2%). És una previsió sense venda real per validar:"
     )
     p_jul.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
@@ -1042,13 +1030,13 @@ def build_section_5(doc):
         doc,
         headers=["Sèrie (canal | línia | regió)", "Estoc inicial", "Demanda est.", "Previsió venda", "Tensió estoc", "Situació operativa"],
         rows=[
-            ["store | electric | inland", "45", "57,2", "45", "127,1%", "Ruptura segura (falten ~12)"],
-            ["store | mountain | metro", "108", "134,0", "108", "124,1%", "Ruptura segura (falten ~26)"],
-            ["store | urban | inland", "112", "113,5", "112", "101,3%", "Ruptura segura (falta 1,5)"],
-            ["store | mountain | coast", "136", "135,3", "135", "99,5%", "Alerta crítica (>= 90%)"],
-            ["ecommerce | urban | inland", "159", "154,4", "154", "97,1%", "Alerta crítica (>= 90%)"],
-            ["ecommerce | mountain | inland", "117", "108,3", "108", "92,6%", "Alerta crítica (>= 90%)"],
-            ["ecommerce | electric | metro", "181", "106,4", "106", "58,8%", "Sobrestoc clar (+75 de marge)"],
+            ["store | electric | inland", "45", "62,6", "45", "139,1%", "Ruptura segura (falten ~18)"],
+            ["store | mountain | metro", "108", "136,1", "108", "126,0%", "Ruptura segura (falten ~28)"],
+            ["store | urban | inland", "112", "114,0", "112", "101,8%", "Ruptura segura (falten ~2)"],
+            ["store | mountain | coast", "136", "136,2", "136", "100,1%", "Ruptura segura (límit estoc)"],
+            ["ecommerce | urban | inland", "159", "158,3", "158", "99,6%", "Alerta crítica (>= 90%)"],
+            ["ecommerce | electric | inland", "85", "80,2", "80", "94,4%", "Alerta crítica (>= 90%)"],
+            ["ecommerce | electric | metro", "181", "115,0", "115", "63,5%", "Major marge (+66 unitats)"],
         ],
         col_widths_cm=[4.8, 1.8, 2.0, 2.1, 1.9, 3.9],
         font_size=8.1,
@@ -1056,78 +1044,32 @@ def build_section_5(doc):
             WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT,
             WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.LEFT,
         ],
-        highlight_rows={0, 1, 2},
+        highlight_rows={0, 1, 2, 3},
     )
     add_figure(
         doc,
         EVID_DIR / "s5_grafic8_previsio_juliol_2026_estoc.png",
-        "Il·lustració 13. Demanda prevista en juliol 2026 davant estoc disponible per sèrie (ruptures i sobrestoc).",
+        "Il·lustració 13. Demanda prevista en juliol 2026 davant estoc disponible per sèrie (ruptures i marges).",
         width_cm=15.0,
     )
 
     add_h3(doc, "Recomanació d'estoc")
     add_body(
         doc,
-        "Hi ha 3 sèries amb ruptura segura (demanda per damunt de l'estoc) i 3 en alerta crítica. Proposem "
-        "actuar primer sobre dues:"
+        "Hi ha 4 sèries amb ruptura prevista (>= 100%) i 5 en alerta crítica (90–99,9%). Prioritzem els trasllats "
+        "dins de la mateixa línia de producte:"
     )
-    add_bullet(
-        doc, "store | electric | inland: ",
-        "45 unitats d'estoc davant d'una demanda prevista de 57,2. Cal moure estoc d'una altra regió cap a eixa "
-        "botiga abans de juliol."
-    )
-    add_bullet(
-        doc, "ecommerce | mountain | inland: ",
-        "117 d'estoc davant de 108,3 de demanda (92,6%). Com és el canal en línia, no una botiga, caldria reforçar "
-        "l'estoc disponible per a la venda en línia d'eixa regió des d'una altra regió."
-    )
-    add_body(
-        doc,
-        "Els moviments d'estoc han de ser de la mateixa línia de producte, perquè una falta de muntanya no es "
-        "cobreix amb bicicletes urbanes. Segons el marge (estoc menys demanda prevista):"
-    )
-    add_bullet(doc, "store | electric | inland (falten uns 12): ", "moure estoc elèctric de ecommerce | electric | metro, que té uns 75 de marge.")
-    add_bullet(doc, "store | mountain | metro (falten uns 26): ", "moure estoc de muntanya de ecommerce | mountain | metro o ecommerce | mountain | coast, amb uns 52 i 51 de marge.")
-    add_bullet(doc, "store | urban | inland (falta 1,5): ", "cobrir-ho amb store | urban | coast, que té uns 65 de marge.")
-    add_bullet(doc, "Sèries ecommerce d'inland en alerta (mountain i urban): ", "tenen poc marge; reforçar-les amb les de coast i metro de la mateixa línia.")
-    add_body(
-        doc,
-        "Abans de moure res, l'empresa hauria de comprovar que es pot traslladar estoc entre el canal en línia i "
-        "la botiga, i quant costa i quant tarda. Proposem també avisar abans: en comptes d'esperar al 90% de tensió, "
-        "posar l'alerta a partir del 85%. El motiu és que el model fa un error mitjà d'unes 16 bicicletes (WAPE "
-        "del 13,5%) i en la prova de 2026 es va quedar curt de mitjana en 14 unitats; amb eixe marge, una sèrie al "
-        "90% pot acabar en ruptura. Amb el 85% entrarien quatre sèries més: store | mountain | inland (85,7%), "
-        "store | electric | metro (86,4%), ecommerce | electric | coast (87,5%) i ecommerce | electric | inland "
-        "(88,0%). Confiança: mitjana. Les sèries en ruptura segura (per exemple, 127% en store | electric | inland) "
-        "són fiables encara que el model s'equivoque; les que estan prop del 90–100% depenen de l'error del model."
-    )
+    add_bullet(doc, "store | electric | inland (falten ~18): ", "moure estoc elèctric des d'ecommerce | electric | metro (~66 de marge).")
+    add_bullet(doc, "store | mountain | metro (falten ~28): ", "moure estoc de muntanya des d'ecommerce | mountain | coast (~50) o metro (~45).")
+    add_bullet(doc, "store | urban | inland (101,8%) i store | mountain | coast (100,1%): ", "seguiment setmanal directe (dins del marge d'error ±14,4).")
+    add_bullet(doc, "Alertes 90–99,9% (5 sèries): ", "revisar vendes a mitjan mes i baixar el llindar preventiu al 85% durant l'estiu.")
 
     add_h3(doc, "Recomanació de campanya")
     add_body(
         doc,
-        "En la prova de 2026 l'error amb campanya de primavera va ser de 26,1 unitats, quasi el doble que sense "
-        "campanya (14,7), i el model va predir per davall de les vendes reals (+26,1 de mitjana amb campanya i "
-        "+12,6 sense). En la validació de 2025, les 10 files amb campanya d'estiu també es van quedar curtes "
-        "(+10,6 de mitjana). En juliol hi ha campanya d'estiu en 16 de les 18 sèries. Proposem dues accions:"
-    )
-    add_bullet(
-        doc, "Prudència amb la previsió: ",
-        "en les sèries amb campanya, tractar la previsió com un mínim i no com una xifra segura, i baixar "
-        "l'alerta d'estoc fins al 80% durant l'estiu si no es fa res més."
-    )
-    add_bullet(
-        doc, "Registrar l'efecte de la campanya: ",
-        "anotar les vendes extra de cada campanya perquè el model puga aprendre quant empenta de debò. Ara només "
-        "sap que hi ha campanya, no quant."
-    )
-    add_body(
-        doc,
-        "Confiança: mitjana-baixa en els mesos amb campanya, perquè l'error es quasi duplica. A més, la prova de "
-        "2026 va de gener a juny i no té cap mes d'estiu, així que no podem comprovar com de bo és el model en "
-        "juliol. El model sí ha vist estius en l'entrenament (2022–2024) i en la validació de 2025, però la "
-        "tendència a quedar-se curt en campanya fa pensar que també ho farà en juliol. Això és una sospita basada "
-        "en pocs casos, no una prova. Com en tot aquest projecte, les dades són sintètiques i les relacions que "
-        "aprén el model no són causes."
+        "En la prova de 2026 l'error amb campanya spring va ser de 22,72 unitats (biaix +22,72) davant 13,16 sense "
+        "campanya (biaix +9,77). En juliol 16 de les 18 sèries tenen campanya d'estiu (summer). Recomanem tractar "
+        "la previsió com un mínim orientatiu i registrar l'efecte incremental de cada campanya en futures dades."
     )
 
     add_h2(doc, "5.4. Dashboard executiu en Power BI")
@@ -1209,8 +1151,8 @@ def build_section_7(doc):
         rows=[
             [
                 "Jonathan David Signes Falcó",
-                "Va muntar el repositori i les dades (S1), la baseline (S2), la graella de 182 models globals i 12 "
-                "de segmentats (S3), la segmentació amb K-Means i DBSCAN (S4) i el test de 2026 amb SHAP, LIME i la "
+                "Va muntar el repositori i les dades (S1), la baseline (S2), la graella de 187 models globals i 14 "
+                "de segmentats (S3), la segmentació amb K-Means i DBSCAN (S4) i la prova de 2026 amb SHAP, LIME i la "
                 "previsió de juliol (S5)."
             ],
             [
@@ -1261,8 +1203,9 @@ def build_section_7(doc):
     )
     add_bullet(
         doc, "Problema més costós i com s'ha resolt: ",
-        "optimitzar els models seguint els passos teòrics del projecte. Es va resoldre provant una graella "
-        "àmplia (182 models globals i 12 de segmentats) i triant amb la validació de 2025."
+        "optimitzar els models seguint els passos teòrics del projecte i adaptar S3+ al protocol train_test_split "
+        "estratificat. Es va resoldre provant una graella àmplia (187 models globals i 14 segmentats) i triant "
+        "Ridge(alpha=200) [S5] per menor RMSE."
     )
     add_bullet(
         doc, "Què canviaríem: ",

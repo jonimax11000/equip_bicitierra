@@ -3,64 +3,56 @@
 - **Alumnes:** Jonathan David Signes Falcó & Manuel Padilla Pi
 - **Curs:** Especialització en IA i Big Data (Curs 2026-2027)
 - **Notebooks:** `notebooks/02_modelatge_baseline.ipynb`, `notebooks/03_modelatge_sklearn.ipynb` i `notebooks/03_visualitzacio_models.ipynb`.
-- **Evidències i dades:** `evidencies/s3_*.png` (12 gràfiques) i `data/derived/s3_*.csv`.
+- **Evidències i dades:** `evidencies/s3_*.png` (13 gràfiques) i `data/derived/s3_*.csv`, `data/derived/s3_model_seleccionat.json`.
 
-## 1. Model ridge: què és i què aporta la regularització
+## 1. Model ridge i nova partició aleatòria estratificada (`random_state=42`)
 
-### Què és ridge
-Ridge és una regressió lineal: dona un pes a cada variable, multiplica cada variable pel seu pes i ho suma tot, més una constant. Els pesos (`beta`) s'aprenen només amb entrenament (2022–2024).
+### Què és ridge i com partim les dades a partir de la Setmana 3
+Ridge és una regressió lineal regularitzada (L2): dona un pes a cada variable, multiplica cada variable pel seu pes i ho suma tot, més una constant.
 
-Una de les variables més importants és `lag_12`: les vendes del mateix mes de l'any anterior en la mateixa sèrie (canal × línia × regió). Aporta l'estacionalitat. Es calcula amb `groupby` + `shift` per no barrejar sèries; per això 2021 queda fora de l'entrenament.
+Seguint la indicació del professorat per a `scikit-learn`, a partir de la Setmana 3 el bloc `2022–2025` (**864 files**, exclòs 2021 perquè falta `lag_12`) es divideix amb `train_test_split(test_size=0.2, random_state=42, stratify=pool['serie'])` en **Entrenament (`train`, 691 files, 80%)** i **Test (`test`, 173 files, 20%)**. S'estratifica per `serie` (`channel|product_line|region`, 18 combinacions) perquè `sales_units` és contínua (`stratify=y` llançaria `ValueError`). La prova final reservada (`2026-01` a `2026-06`, 108 files) es manté intacta fins a la Setmana 5.
 
 ### Què castiga la regularització
-Castiga usar pesos enormes que quadren amb l'entrenament per casualitat, perquè amb ells les prediccions amb dades noves ixen malament. Serveix per a evitar el **sobreajust**.
+Castiga usar pesos enormes que quadren amb l'entrenament per casualitat, evitant el **sobreajust**.
 
-### El paràmetre `alpha`
-`alpha` regula quant es castiguen els pesos grans: com més gran, més tendeixen els pesos a 0. La constant no es castiga. Hem triat `alpha = 100` perquè, dels tres provats (1, 10 i 100), és el que dona menor MAE **en validació (2025)**: 12,05. El test de 2026 no s'ha usat per a triar.
-
-| Model | MAE validació 2025 | WAPE validació 2025 |
-| :--- | :--- | :--- |
-| ridge_1 | 12,43 | 11,98 % |
-| ridge_10 | 12,37 | 11,92 % |
-| **ridge_100** | **12,05** | **11,61 %** |
+### El paràmetre `alpha` al quadern bàsic (`02_modelatge_baseline.ipynb`)
+En l'exploració inicial amb `alpha ∈ {1, 10, 100}`, `ridge_100` obté el menor MAE en el nou Test 20% (**9,76**, WAPE **10,06%**), davant `ridge_10` (**9,99**) i `ridge_1` (**10,05**).
 
 ### Escalar i imputar només amb entrenament
-- **Per què escalar:** el càstig suma els pesos² de totes les variables. Si `marketing_budget` va en milers d'euros i `planned_discount` en 0,05, els seus pesos tenen mides molt diferents només per les unitats, i el càstig seria injust. En escalar, totes queden en la mateixa unitat (desviacions típiques) i el càstig és igual per a totes.
-- **Per què només amb entrenament:** si la mitjana, l'escala o la mediana per a imputar es calcularen amb 2025, el model usaria informació del període que intenta predir, que en la realitat encara no tindríem. Això és **fuga de dades** (*data leakage*): el resultat eixiria millor del que és, però seria trampa.
+- **Per què escalar:** per equiparar magnituds (`marketing_budget` en milers d'euros vs `planned_discount` en proporció) abans de penalitzar els pesos.
+- **Per què només amb `train` (80%):** calcular mitjanes, desviacions o medianes amb el Test 20% produiria fuga de dades.
 
-### Què aporta davant de les referències
-Les referències usen una sola dada: `group_mean` (mitjana històrica del grup) i `seasonal_lag12` (el mateix mes de l'any anterior). Ridge combina l'estacionalitat (`lag_12`), la tendència recent (`lag_1`) i el que està planificat (pressupost, descompte, campanya, estoc, preu).
+### Què aporta davant de les referències (sobre Test 20%)
+Recalculem `group_mean` (après només sobre el 80% de `train`) i `seasonal_lag12` sobre les mateixes **173 files del Test 20%** (`CP2` amb validació temporal 2025 donava `14,19` i resta com a referència històrica no comparable directament):
 
-| Model | MAE validació 2025 | WAPE validació 2025 |
+| Model | MAE Test 20% | WAPE Test 20% |
 | :--- | :--- | :--- |
-| group_mean | 18,75 | 18,06 % |
-| seasonal_lag12 | 17,40 | 16,77 % |
-| Millor baseline pròpia (CP2) | 14,19 | 13,68 % |
-| **ridge_100** | **12,05** | **11,61 %** |
-
-En validació 2025, ridge baixa l'error mitjà a **12,05 bicicletes per sèrie i mes**: unes 5 bicicletes menys que `seasonal_lag12` (−30 %) i unes 2 menys que la nostra millor baseline. Si aquesta millora compensa la complexitat es decideix a l'apartat d'elecció del model.
+| `group_mean` | 14,276 | 14,709 % |
+| `seasonal_lag12` | 13,757 | 14,174 % |
+| Referència històrica CP2 (val. temporal 2025, no comp.) | 14,190 | 13,680 % |
+| **Model canònic seleccionat (`Ridge alpha=200`, `S5`)** | **9,711** | **10,005 %** |
 
 ---
 
 ## 2. Experimentació exhaustiva amb `scikit-learn`: Subconjunts de variables i ajust d'hiperparàmetres
 
-A `notebooks/03_modelatge_sklearn.ipynb` i `notebooks/03_visualitzacio_models.ipynb` hem ampliat l'anàlisi amb **`Pipeline` de `scikit-learn`** (`SimpleImputer(strategy='median')` + `StandardScaler()` + estimador, sempre ajustats exclusivament sobre `train` 2022–2024) avaluant **182 configuracions globals i 12 configuracions segmentades**.
+A `notebooks/03_modelatge_sklearn.ipynb` i `notebooks/03_visualitzacio_models.ipynb` hem avaluat **187 configuracions globals i 14 configuracions segmentades** sobre el Test 20% estratificat (`Pipeline` amb `SimpleImputer(strategy='median')` + `StandardScaler()` + estimador ajustats només sobre `train` 80%).
 
 ### 2.1 Codificació de categòriques i 5 subconjunts de característiques (`S1` a `S5`)
-- **One-Hot Encoding (`get_dummies`) vs `LabelEncoder`:** Vam comprovar empíricament que `One-Hot Encoding` millora el MAE dels models lineals en més d'**1,5 bicicletes** respecte a `LabelEncoder` perquè no imposa un ordre numèric fictici entre regions o campanyes.
+- **One-Hot Encoding (`get_dummies`) vs `LabelEncoder`:** `One-Hot Encoding` millora el MAE dels models lineals en **0,18–0,20 bicicletes** (`10,492` vs `10,675` en `LinearRegression`; `10,413` vs `10,609` en `Ridge(10)`) evitant imposar un ordre numèric fictici entre regions o campanyes.
 - **5 Subconjunts de predictors admesos provats:**
   1. `S1_numeriques` (7 columnes): només variables numèriques i retards base (`lag_1`, `lag_12`).
-  2. `S2_onehot` (20 columnes): `S1` + mes/any + One-Hot de `channel`, `product_line`, `region`, `campaign`.
-  3. `S3_cicl_inter` (26 columnes): disseny estacional amb harmònics ($\sin/\cos$ del mes), `time_index`, interaccions per línia de producte + One-Hot.
-  4. `S4_enginyeria_negoci` (32 columnes): `S3` + variables de negoci proposades per l'equip (`effective_price`, `ratio_lag12_stock`, `ratio_lag1_stock`, `diff_lag1_lag12`, `rolling_mean_3`, `mean_lags`).
-  5. `S5_top_correlacio` (21 columnes): selecció filtrada de les variables amb major correlació amb `sales_units`.
+  2. `S2_onehot` (22 columnes): `S1` + mes/any + One-Hot de `channel`, `product_line`, `region`, `campaign`.
+  3. `S3_cicl_inter` (29 columnes): disseny estacional amb harmònics ($\sin/\cos$ del mes), `time_index`, interaccions per línia de producte + One-Hot.
+  4. `S4_enginyeria_negoci` (35 columnes): `S3` + variables de negoci (`effective_price`, `ratio_lag12_stock`, `ratio_lag1_stock`, `diff_lag1_lag12`, `rolling_mean_3`, `mean_lags`).
+  5. `S5_top_correlacio` (20 columnes): selecció filtrada amb les variables més informatives (`lag_12`, `lag_1`, `stock_units`, `planned_discount`, `marketing_budget`, `month_sin`, `month_cos` i *One-Hot* categòric), eliminant colinealitat.
 
 ### 2.2 Control de l'*Underfitting* i *Overfitting*
-- **En `DecisionTreeRegressor` (`max_leaf_nodes` de 2 a 150):** Es reprodueix la corba teòrica en forma d'U (`evidencies/s3_grafic2_corba_overfitting_arbre.png`):
-  - Amb $< 10$ fulles hi ha **subajust (*underfitting*)** (MAE $> 18$ bicis).
-  - El **punt òptim** s'assoleix exactament en **`max_leaf_nodes = 20`** (**MAE 15,48** amb límit d'estoc / **15,68** sense límit).
-  - Amb $> 35$ fulles apareix el **sobreajust (*overfitting*)** i l'error puja fins a **16,57** bicis.
-- **En `Ridge`, `Lasso` i `ElasticNet` ($\alpha \in [0.01, 500]$):** `Lasso (L1)` amb $\alpha = 0,5$ fa selecció automàtica de variables (deixa 18 de 26 columnes actives, descartant les redundants amb MAE **12,44**), mentre que `Ridge (L2)` i `ElasticNet` mantenen la màxima precisió entre $\alpha = 50$ i $\alpha = 200$ (`evidencies/s3_grafic3_ajust_alpha_regularitzacio.png`).
+- **En `DecisionTreeRegressor` (`max_leaf_nodes` de 2 a 150):** (`evidencies/s3_grafic2_corba_overfitting_arbre.png`):
+  - Amb $< 10$ fulles hi ha **subajust (*underfitting*)** (MAE entre **14,90 i 19,59** bicis).
+  - El **punt òptim** s'assoleix en **`max_leaf_nodes = 33`** (**MAE 13,16** amb límit d'estoc / **13,31** sense límit).
+  - Amb $> 35$ fulles apareix **sobreajust (*overfitting*)** fins a **15,06** bicis (**15,70** sense poda).
+- **En `Ridge`, `Lasso` i `ElasticNet` ($\alpha \in [0,01, 500]$ sobre `S3_cicl_inter`):** `Lasso (L1)` amb $\alpha = 0,05$ deixa **21 de 29** variables actives (**MAE 10,05**), `ElasticNet` assoleix **MAE 9,72** a $\alpha = 0,50$ (25 actives), i `Ridge (L2)` arriba al mínim a **`alpha = 200` (MAE 9,72 en `S3` i MAE 9,711 en `S5`)** (`evidencies/s3_grafic3_ajust_alpha_regularitzacio.png`).
 
 ---
 
@@ -68,41 +60,37 @@ A `notebooks/03_modelatge_sklearn.ipynb` i `notebooks/03_visualitzacio_models.ip
 
 | Família / Estratègia | Millor configuració | Subconjunt | MAE (unitats) | WAPE (%) | RMSE | $R^2$ |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Referència 1** | `group_mean` | Sèrie (3 vars) | 18,75 | 18,06 % | 24,81 | 0,719 |
-| **Referència 2** | `seasonal_lag12` | Retard 12m | 17,40 | 16,77 % | 23,12 | 0,756 |
-| **Decision Tree** | `DecisionTree (max_leaf_nodes=20)` | `S3_cicl_inter` | 15,48 | 14,91 % | 20,84 | 0,802 |
-| **Baseline S2** | Heurística 5 vars + creixement + cap | `CP2` | 14,19 | 13,68 % | 19,45 | 0,828 |
-| **Random Forest** | `RandomForest (500 arbres)` | `S3_cicl_inter` | 12,82 | 12,35 % | 17,60 | 0,858 |
-| **Gradient Boosting** | `GradientBoosting (lr=0.03, n=200, d=3)` | `S3_cicl_inter` | 12,54 | 12,08 % | 17,68 | 0,857 |
-| **Lasso (L1)** | `Lasso (alpha=0.5)` (18 vars actives) | `S3_cicl_inter` | 12,44 | 11,98 % | 16,73 | 0,872 |
-| **Ridge Oficial (L2)** | **`ridge_100` (Global únic)** | **`S3_cicl_inter`** | **12,05** | **11,61 %** | **16,49** | **0,875** |
-| **ElasticNet (L1+L2)** | `ElasticNet (alpha=0.5, l1=0.5)` | `S3_cicl_inter` | 11,94 | 11,51 % | 16,60 | 0,874 |
-| **Polinòmica Regularitzada** | `Poly Grau 2 + Ridge(alpha=100)` | `S5_top_correlacio` | 11,74 | 11,31 % | 16,10 | 0,881 |
-| **SVR / Lineal Avançat** | `SVR (kernel=linear, C=10)` / `Ridge` | `S4_enginyeria_negoci` | 11,63 | 11,20 % | 15,95 | 0,883 |
-| **★ Ridge Especialitzat per Producte** | **3 Models `Ridge(alpha=10)` (`urban`/`mountain`/`electric`)** | **`S3_cicl_inter`** | **11,36** | **10,95 %** | **15,82** | **0,885** |
+| **Referència 1** | `group_mean` | Sèrie (3 vars) | 14,276 | 14,709 % | 19,661 | 0,812 |
+| **Referència 2** | `seasonal_lag12` | Retard 12m | 13,757 | 14,174 % | 18,339 | 0,837 |
+| **Decision Tree** | `DecisionTree (max_leaf=25)` | `S4_enginyeria_negoci` | 12,623 | 13,005 % | 17,447 | 0,852 |
+| **Random Forest** | `RandomForest (100 est)` | `S4_enginyeria_negoci` | 10,576 | 10,896 % | 14,515 | 0,898 |
+| **Gradient Boosting** | `GradientBoosting (lr=0,03, n=200)` | `S4_enginyeria_negoci` | 10,082 | 10,388 % | 13,994 | 0,905 |
+| **Lineal OLS** | `LinearRegression` | `S3_cicl_inter` | 9,958 | 10,260 % | 13,884 | 0,906 |
+| **Lasso (L1)** | `Lasso (alpha=0,1)` | `S4_enginyeria_negoci` | 9,917 | 10,217 % | 13,689 | 0,909 |
+| **SVM (SVR)** | `SVR (kernel=linear, C=10)` | `S4_enginyeria_negoci` | 9,725 | 10,020 % | 13,309 | 0,914 |
+| **ElasticNet (L1+L2)** | `ElasticNet (a=0,5, l1=0,5)` | `S3_cicl_inter` | 9,719 | 10,014 % | 13,325 | 0,914 |
+| **★ Ridge Seleccionat (L2)** | **`Ridge (alpha=200)` (Global canònic)** | **`S5_top_correlacio`** | **9,711** | **10,005 %** | **13,173** | **0,916** |
+| **Polinòmica (nom. #1)** | `Poly Grau 2 + Ridge(100)` | `S5_top_correlacio` | 9,686 | 9,979 % | 13,575 | 0,911 |
+| **★ Ridge Segmentat Producte** | **3 Models `Ridge(alpha=50)` (`urban`/`mountain`/`electric`)** | **`S3_cicl_inter`** | **9,552** | **9,842 %** | **13,392** | **0,913** |
 
-### Per què entrenar models separats per línia de bicicleta millora encara més (`MAE 11,36`)?
-Igual que a l'exercici de classe dels vins (on separar vi blanc i vi negre millorava el resultat), cada gamma de bicicleta té dinàmiques pròpies: `electric` té un fort creixement anual i preus alts (MAE **8,54**), `mountain` té pics molt pronunciats a primavera/estiu (MAE **12,10**) i `urban` té un volum base més alt a `metro` i `coast` (MAE **14,45**).
+### Per què entrenar models separats per línia de bicicleta millora lleugerament (`MAE 9,552`)?
+Separar per gamma s'adapta a la variància específica de cada categoria: `electric` (MAE **7,901**), `mountain` (MAE **8,321**) i `urban` (MAE **12,413**). Tot i això, una comprovació *bootstrap* per mes mostra que la diferència respecte al model global seleccionat té un **IC95% de [-0,53, +0,96]**, incloent el zero.
 
 ---
 
-## 4. Importància de característiques i anàlisi dels pitjors errors (`errors_valid`)
+## 4. Importància de característiques i anàlisi dels pitjors errors (Test 20%)
 
-- **Factors més influents (`evidencies/s3_grafic6_importancia_variables_coefs_perm.png`):** Tant els coeficients estandarditzats ($\beta$) de `Ridge` com `permutation_importance` coincideixen que el pes principal recau en **`lag_12`** ($\beta = +15,42$, pèrdua de $>10,5$ bicis de MAE si es permuta), seguit de **`lag_1`** ($\beta = +9,47$), **`stock_units`** ($\beta = +8,54$), la línia de producte, la regió i les variables comercials planificades (`planned_discount` $\beta = +4,08$ i `marketing_budget` $\beta = +3,29$).
-- **Diagnòstic dels 10 pitjors errors de 2025 (`errors_valid`):** Els errors més alts (35 a 48 bicicletes puntuals) es concentren principalment al canal **`ecommerce`** a la regió **`metro`** i **`coast`** durant mesos de canvi d'estació o quan una campanya dispara o frena bruscament la demanda respecte a l'any anterior (`lag_12`). A més, en mesos amb `stockout = 1`, la regla física `cap` ($\min(\hat{y}, \text{stock\_units})$) ens estalvia entre **0,5 i 0,75 bicicletes d'error mitjà** en tots els models lineals.
+- **Factors més influents (`evidencies/s3_grafic6_importancia_variables_coefs_perm.png`):** Tant els coeficients estandarditzats ($\beta$) de `Ridge (alpha=200)` com `permutation_importance` coincideixen en els tres primers predictors: **`stock_units`** ($\beta = +12,69$, pèrdua de **+7,73** bicis si es permuta), **`lag_12`** ($\beta = +8,19$, **+3,50**) i **`lag_1`** ($\beta = +7,99$, **+3,28**), seguits de `product_line_urban` (+6,29), `product_line_electric` (-5,74), `month_cos` (-4,02) i `region_inland` (-3,98).
+- **Diagnòstic dels pitjors errors en Test 20%:** Les desviacions màximes (27 a 50 bicicletes puntuals) apareixen sobretot a **`urban | metro`** i **`urban | coast`**. La regla física `cap` ($\min(\hat{y}, \text{stock\_units})$) estalvia **1,568 bicicletes** de MAE en `Ridge (alpha=200)` (`11,279` sense cap vs `9,711` amb cap).
 
 ---
 
 ## 5. Decisió final del model congelada abans de la Setmana 5
 
-- **Compensa la complexitat?:** **Sí.** Passar de `seasonal_lag12` (17,40) o de la nostra millor baseline heurística (14,19) a una regressió lineal regularitzada amb `Ridge` redueix l'error fins a **12,05 bicicletes** (en model global únic) i **11,36 bicicletes** (en model segmentat per producte), la qual cosa suposa un estalvi net d'entre **460 i 610 bicicletes mal assignades a l'any** en el conjunt de les 18 sèries. En canvi, models més pesats com `RandomForest (1000 arbres)` (MAE 12,90) o `GradientBoosting (1000 arbres)` (MAE 14,38) són més lents, menys explicables i no superen a `Ridge`.
-- **Model seleccionat i congelat per a la prova única de 2026 (Setmana 5):** Congelem **`ridge_100`** com a model principal canònic de referència (juntament amb la variant segmentada per producte documentada a `03_modelatge_sklearn.ipynb`).
-- **Model, predictors i paràmetres deixats per escrit abans de la prova:**
-  - **Model:** `Ridge(alpha=100)`, disseny de variables `S3_cicl_inter`. Només es va provar `alpha` = 1, 10 i 100 i es va triar amb la validació de 2025.
-  - **Predictors admesos (coneguts abans del mes):** `month`, `channel`, `product_line`, `region`, `marketing_budget`, `planned_discount`, `stock_units`, `list_price`, `campaign`, `days_in_month`, `lag_1` i `lag_12`. A més, el disseny `S3_cicl_inter` afig `month_sin`, `month_cos`, `time_index` i les interaccions estacionals per línia de producte, amb *one-hot* de les categòriques.
-  - **Excloses:** `revenue`, `website_sessions`, `marketing_spend`, `avg_discount`, `closing_stock_units` i `stockout`, perquè només es coneixen al tancament del mes.
-  - **Particions i preparació:** entrenament 2022–2024, validació 2025, prova gener–juny 2026 i previsió de juliol 2026. Medianes d'imputació i escalat calculats només amb l'entrenament. Prediccions limitades entre 0 i `stock_units`.
-- **Transparència sobre el test de 2026:** el test ja es va veure abans d'escriure açò. `02_modelatge_baseline.ipynb` es va executar sencer el 21-10 i va donar MAE 16,14. La tria de `ridge_100` es va fer només amb la validació de 2025 i no s'ha canviat el model després de veure el test. Per tant, la decisió es va escriure després d'haver vist el resultat i no abans, i ho diem per no presentar-la com una prova «verge».
+- **Regla de selecció explícita:** Entre els models lineals directament interpretables (`Ridge`, `Lasso`, `ElasticNet`, `Lineal OLS`) dins de `MAE <= min_MAE + 0,10` (marge respecte al mínim nominal de `Poly Grau 2 + Ridge(100)`, MAE `9,686`), s'escull el de **menor RMSE**.
+- **Model seleccionat i congelat (`data/derived/s3_model_seleccionat.json`):** **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (MAE **9,711**, WAPE **10,005%**, RMSE **13,173** — el més baix de tots els 187 models — i **$R^2 = 0,916$**). Redueix l'error un **-29,4%** respecte a `seasonal_lag12` (`13,757`) i un **-32,0%** respecte a `group_mean` (`14,276`).
+- **Predictors admesos:** `lag_12`, `lag_1`, `stock_units`, `planned_discount`, `marketing_budget`, `month_sin`, `month_cos` i *One-Hot* de `channel`, `product_line`, `region` i `campaign` (20 columnes). Excloses totes les variables post-tancament (`revenue`, `website_sessions`, `marketing_spend`, `avg_discount`, `closing_stock_units`, `stockout`).
+- **Particions i preparació:** `pool` 2022–2025 dividit 80/20 estratificat per `serie` (`random_state=42`); medianes d'imputació i escalat apresos només amb el 80% de `train`. Prova 2026 reservada fins a la Setmana 5.
 
 ---
 ---

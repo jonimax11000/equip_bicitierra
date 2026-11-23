@@ -1,0 +1,22 @@
+{
+  "model": "Ridge (alpha=200)",
+  "familia": "Ridge (L2)",
+  "subconjunt": "S5_top_correlacio",
+  "alpha": 200.0,
+  "n_vars": 20,
+  "MAE": 9.710712455015228,
+  "WAPE_%": 10.005081619424896,
+  "RMSE": 13.173428256901405,
+  "MSE": 173.5392120397284,
+  "R2": 0.915740504317097,
+  "regla_seleccio": "Entre els models lineals directament interpretables (Ridge, Lasso, ElasticNet, Lineal OLS) amb MAE <= min_MAE + 0.10, triar el de menor RMSE.",
+  "millor_MAE_nominal": {
+    "model": "Poly Grau 2 + Ridge(100)",
+    "familia": "Polinòmica",
+    "subconjunt": "S5_top_correlacio",
+    "MAE": 9.685776993242438,
+    "WAPE_%": 9.979390267589434,
+    "RMSE": 13.574820538318697,
+    "R2": 0.9105275297601552
+  }
+}
