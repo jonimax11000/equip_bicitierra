@@ -1,6 +1,6 @@
-# Guion de defensa · BiciTierra Market (objetivo: 9 min)
+# Guion de defensa · BiciTierra Market (10 min de exposición + 10 min de ejecución)
 
-Defensa conjunta. Reparto propuesto: Jonathan 4 min (problema, datos, modelos), Manuel 5 min (segmentos, demo, decisiones) y cierre entre los dos. Cada uno tiene que poder contestar preguntas de todo.
+Defensa conjunta. Exposición (10 min): Jonathan 5 min (problema, datos, modelos), herramientas entre los dos 1,5 min, Manuel 2,5 min (segmentos y decisiones) y cierre entre los dos 1 min. Ejecución en directo (10 min): Jonathan los notebooks de modelos y Manuel la segmentación y Power BI. Cada uno tiene que poder contestar preguntas de todo.
 
 Borrador montado con las respuestas de Manuel. Hay que leerlo en voz alta con cronómetro y cambiar lo que no suene natural.
 
@@ -12,7 +12,7 @@ Hemos hecho dos cosas. Primero, una previsión mensual de ventas por canal, lín
 
 La cifra que me quedaría: nuestro modelo se equivoca de media unas 14,4 bicis por serie y mes en la prueba de 2026, un 12,1 % de las ventas, y mejora un 32,2 % al método simple de copiar el mismo mes del año pasado.
 
-## 2. Datos (1 min) · JONATHAN
+## 2. Datos (1,5 min) · JONATHAN
 
 Usamos tres ficheros. Las ventas, con 1.188 filas de 18 series mensuales, desde enero de 2021 hasta junio de 2026. Los 2.000 clientes. Y la entrada de julio de 2026: las 18 combinaciones con lo que se sabe antes de empezar el mes, como stock inicial, márquetin, descuento previsto, precio y campaña. Eso no son ventas: es lo que le damos al modelo para que prediga julio.
 
@@ -20,7 +20,7 @@ Los datos no venían limpios. Había descuentos y márquetin vacíos, y no los r
 
 Una regla importante: al modelo solo le damos lo que se sabe antes de empezar el mes. Si le diéramos los ingresos reales de ese mes o si hubo rotura, haría trampa: saldría muy bien, pero en la vida real esos datos no existen cuando se planifica. Lo comprobamos en un gráfico. Además, ventas y clientes no se pueden unir porque no comparten ninguna clave.
 
-## 3. Comparativa de modelos (2 min) · JONATHAN
+## 3. Comparativa de modelos (2,5 min) · JONATHAN
 
 Primero fijamos dos referencias sencillas: la media histórica de cada serie y el mismo mes del año anterior. Ese segundo método capta la estacionalidad, pero no sabe nada de descuentos ni campañas. Es el mejor de los dos.
 
@@ -34,7 +34,13 @@ Qué significa el 14,4: de media, en cada serie y mes, el modelo se equivoca en 
 
 Miramos dos de los peores errores. En `ecommerce | urban | metro`, en abril, el modelo predijo 232,1 y se vendieron 328. En `ecommerce | mountain | metro`, en febrero, predijo 119,1 y se vendieron 158, sin campaña. En ambos casos el modelo se quedó pegado al nivel de los meses anteriores. No podemos decir que la campaña sea la causa, solo que encaja.
 
-## 4. Segmentos (1,5 min) · MANUEL
+## 4. Herramientas usadas y descartadas (1,5 min) · JONATHAN usadas, MANUEL descartadas
+
+**Usadas.** `pandas` y `NumPy` para limpiar y crear `lag_1` y `lag_12` con `groupby().shift()` por serie, sin rellenar nulos con 0. `scikit-learn` para todo el modelado: `train_test_split`, un `Pipeline` con `SimpleImputer`, `StandardScaler` y `Ridge` que solo se ajusta con el 80 % de entrenamiento, los 201 modelos comparados, y `KMeans` y `DBSCAN` para clientes. `SHAP` y `LIME` para explicar el modelo: en un lineal SHAP es exacto; LIME solo como apoyo (R² local 0,66). `matplotlib` y `seaborn` para todas las gráficas de `evidencies/`. `Power BI` para el panel, que lee un Excel exportado por los notebooks. Y `Jupyter`, Git con ramas y PR en GitHub, y `python-docx` para generar la memoria.
+
+**Probadas y descartadas.** El polinómico de grado 2 con Ridge tenía el MAE nominal más bajo (9,69), pero peor RMSE y es difícil de explicar. Árboles, `RandomForest` (10,58), `GradientBoosting` (10,08) y `SVR` quedaron por detrás de Ridge porque la relación es lineal y aditiva. El Ridge segmentado por producto no mejora de forma significativa (el IC95 del bootstrap incluye el 0). `LabelEncoder` pierde 0,2 bicis frente a One-Hot e inventa un orden entre categorías. `MAPE` se dispara con ventas pequeñas, así que usamos MAE y WAPE. `stratify=y` falla con un objetivo continuo, así que estratificamos por serie. Y K-Means con k=6 parte a los VIP sin dar acciones nuevas.
+
+## 5. Segmentos (1,5 min) · MANUEL
 
 K-Means con k=4, a partir de recencia, frecuencia, gasto, devoluciones y antigüedad.
 
@@ -44,12 +50,6 @@ K-Means con k=4, a partir de recencia, frecuencia, gasto, devoluciones y antigü
 - **Inactivos:** el 11,8 %, más de 8 meses sin comprar, con un ticket histórico de unos 220 € y el mayor interés en taller. Acción: cupón de ajuste gratuito de cadena y frenos, y descuento en la puesta a punto.
 
 La silueta es modesta (0,247): los perfiles son orientativos, no fronteras exactas.
-
-## 5. Demo del panel (1,5 min) · MANUEL
-
-Página 1, ventas y previsión. En 20 segundos se ve cuánto se ha vendido, que el canal online vende más que la tienda y cuánto se prevé en julio, con lo real y la previsión claramente separados.
-
-Página 2, lo más interesante: perfiles de clientes, ingresos por línea de producto y riesgo de stock por serie en julio. Dos datos para enseñar: los VIPs son menos que los ocasionales, pero facturan más de tres veces lo que los ocasionales (66,4 % frente a 20,4 %); y la línea eléctrica ingresa más, aunque la urbana vende más unidades. La decisión que permite: ver dónde mover stock antes de julio.
 
 ## 6. Decisiones (1 min) · MANUEL
 
@@ -64,3 +64,24 @@ Los datos son sintéticos y las relaciones que aprende el modelo no son causas. 
 Lo siguiente que haríamos: añadir un término de tendencia o intensidad de campaña y modelar la demanda no censurada para evitar el sesgo en los picos.
 
 Recomendación final: mover stock antes de julio, y no fiarse de la previsión en las series con campaña.
+
+Frase de paso: «Ahora os lo enseñamos funcionando».
+
+## 8. Ejecución en directo (10 min) · LOS DOS
+
+Kernel de `.equip_biciterra_venv` arrancado y notebooks ejecutados antes de entrar; en directo solo se relanzan las celdas clave y se enseñan los ficheros que generan. Si algo falla, se usan las capturas del deck.
+
+| Min | Quién | Qué se abre | Qué se enseña |
+| :-- | :-- | :-- | :-- |
+| 0–3 | Jonathan | `notebooks/03_modelatge_sklearn.ipynb` | Celda 2: split 80/20 estratificado (691/173). Celda 24: regla de selección → `Ridge (alpha=200)`. Resultado en `data/derived/s3_model_seleccionat.json`. |
+| 3–6 | Jonathan | `notebooks/05_prova_final_i_previsio.ipynb` | Celda 6: prueba 2026 una sola vez (MAE 14,40). Celdas 13–14: SHAP. Celda 20: reentreno con 972 filas y previsión de julio en `s5_previsio_juliol_2026.csv`. |
+| 6–7,5 | Manuel | `notebooks/04_segmentacio_clients.ipynb` | Nulos de `annual_spend`, codo y silueta, k=4, ARI entre semillas y DBSCAN. |
+| 7,5–10 | Manuel | Power BI (`evidencies/BiciTierra_Informe.pbix`) | Pulsar *Actualizar* y recorrer las dos páginas. |
+
+**Guion de Power BI:**
+
+Página 1, ventas y previsión. En 20 segundos se ve cuánto se ha vendido, que el canal online vende más que la tienda y cuánto se prevé en julio, con lo real y la previsión claramente separados.
+
+Página 2, lo más interesante: perfiles de clientes, ingresos por línea de producto y riesgo de stock por serie en julio. Dos datos para enseñar: los VIPs son menos que los ocasionales, pero facturan más de tres veces lo que los ocasionales (66,4 % frente a 20,4 %); y la línea eléctrica ingresa más, aunque la urbana vende más unidades. La decisión que permite: ver dónde mover stock antes de julio.
+
+**Si piden reproducirlo todo:** el orden de los 10 notebooks y el comando están en `docs/guia_estudi_defensa.md`, apartado 2.
