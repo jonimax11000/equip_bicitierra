@@ -101,7 +101,7 @@ done
 ### 3.4 Semana 4 · Segmentación K-Means de Clientes (`04_segmentacio_clients.ipynb`, `CP3.md`)
 * **Variables usadas (5):** `days_since_last_order` (Recencia), `orders_last_12m` (Frecuencia), `annual_spend` (Monetario), `returns_ratio` (Devoluciones), `tenure_months` (Antigüedad), todas escaladas con `StandardScaler`.
 * **Excluidas:** `customer_id`, `snapshot_date`, y **`avg_order_value`** de la geometría (redundancia exacta: `annual_spend = avg_order_value × orders_last_12m`).
-* **Elección de `k = 4`:** Codo en inercia `5.494,4` (-30,1% respecto a `k=2`), silueta `0,247`, estabilidad entre 5 semillas `ARI = 0,993–0,995`, PCA 2D explica **54,8%** de la varianza. Contrastado con **DBSCAN (`eps=0.9, min_samples=8`)**, que marca **171 clientes (8,6%)** como ruido extremo (ej. gastos $>8.000$ € o devoluciones del 100%).
+* **Elección de `k = 4`:** Codo en inercia `5.494,4` (-30,1% respecto a `k=2`), silueta `0,247`, estabilidad entre 5 semillas `ARI = 0,985–0,995`, PCA 2D explica **54,8%** de la varianza. Contrastado con **DBSCAN (`eps=0.9, min_samples=8`)**, que marca **171 clientes (8,6%)** como ruido extremo (ej. gastos $>8.000$ € o devoluciones del 100%).
 * **4 Perfiles (`s4_perfils_clusters_resum.csv`):**
   1. **VIPs Recurrents d'Alt Valor (C3):** **637** clientes (**31,9%**), **66,4%** de la facturación (`Pareto`), 2.880,44 €/año, 8,45 pedidos, recencia 38,5 días → *Club VIP* (KPI: retención $>92\%$).
   2. **Ocasionals Estables de Tiquet Mitjà (C0):** **807** clientes (**40,4%**), **20,4%** facturación, 698,38 €/año, **0,0% devoluciones** → *Cross-selling* de accesorios (KPI: pasar de 3,6 a 4,5 pedidos/año).
@@ -185,7 +185,7 @@ done
 * **Dónde se ve:** `notebooks/04_segmentacio_clients.ipynb` Pas 2 y `docs/CP3.md` Part II.
 
 ### Pregunta 16: «Vuestro K-Means con `k=4` tiene una silueta de `0,247` y `k=6` tiene `0,259`. ¿No es una silueta mala y además ni siquiera es el máximo?»
-* **Respuesta:** Una silueta de `0,247` en datos de comportamiento continuos indica que no hay "islas" aisladas, sino **solapamiento en las fronteras** entre segmentos (por ejemplo, clientes con tasa de devolución ~0,25 pueden estar entre VIP y Alta Devolución), y siempre lo reconocemos con honestidad como límite (`docs/CP3.md`, `guion_presentacion.md`). No elegimos `k=6` (`0,259`) porque subdividir los grupos en 6 clusters fracciona artificialmente la base VIP sin crear acciones comerciales distintas (en `s4_grafic1` el gran quiebre del codo de inercia ocurre en `k=4`, con -30,1% respecto a `k=2`). Además, `k=4` tiene estabilidad **ARI > 0,993** en 5 semillas y distingue dos grupos de gasto casi idéntico (`Ocasionals` 698 € con 0% devolución vs `Alta Devolució` 686 € con 30% devolución).
+* **Respuesta:** Una silueta de `0,247` en datos de comportamiento continuos indica que no hay "islas" aisladas, sino **solapamiento en las fronteras** entre segmentos (por ejemplo, clientes con tasa de devolución ~0,25 pueden estar entre VIP y Alta Devolución), y siempre lo reconocemos con honestidad como límite (`docs/CP3.md`, `guion_presentacion.md`). No elegimos `k=6` (`0,259`) porque subdividir los grupos en 6 clusters fracciona artificialmente la base VIP sin crear acciones comerciales distintas (en `s4_grafic1` el gran quiebre del codo de inercia ocurre en `k=4`, con -30,1% respecto a `k=2`). Además, `k=4` tiene estabilidad **ARI ≥ 0,985** en 5 semillas y distingue dos grupos de gasto casi idéntico (`Ocasionals` 698 € con 0% devolución vs `Alta Devolució` 686 € con 30% devolución).
 
 ### Pregunta 17: «¿Para qué habéis ejecutado DBSCAN si el modelo de segmentación es K-Means?»
 * **Respuesta:** Como **contraste metodológico y detector de atípicos**. `DBSCAN (eps=0.9, min_samples=8)` agrupa la masa densa central e identifica **171 clientes (8,6%) como ruido (`-1`)**, permitiéndonos localizar casos extremos dentro de los clusters de K-Means (por ejemplo, 15 "súper-VIPs" que gastan $>8.000$ €/año y 39 clientes con devoluciones $\ge 50\%$, como `C00530` con 100% devolución). Eso evita diseñar acciones para un "VIP medio" pensando que todos gastan 13.000 €.
@@ -215,7 +215,7 @@ done
    * Modelo elegido: **`Ridge (alpha=200)` sobre `S5_top_correlacio`** (Test 20%: **MAE 9,711 · WAPE 10,005% · RMSE 13,173 · R² 0,916**).
    * Prueba 2026 (108 filas): **MAE 14,403 · WAPE 12,079% · R² 0,857** (bate `-32,2%` a `lag_12` [21,24] y `-44,2%` a `group_mean` [25,79]; sesgo `+11,45`).
    * Julio 2026 (reentrenado 972 filas): **2.467** bicis censadas (demanda **2.513,1** vs stock **2.951**), **4 rupturas** ($\ge 100\%$) y **5 alertas** ($\ge 90\%$).
-   * Segmentación K-Means `k=4`: silueta **0,247**, ARI **>0,993**, VIPs **31,9% clientes = 66,4% facturación**.
+   * Segmentación K-Means `k=4`: silueta **0,247**, ARI **≥0,985**, VIPs **31,9% clientes = 66,4% facturación**.
 2. **Tener abiertas estas pestañas por si el profesor pide pruebas en directo:**
    * `notebooks/03_modelatge_sklearn.ipynb` (celdas 5, 17, 24, 32).
    * `notebooks/05_prova_final_i_previsio.ipynb` (celdas 2, 6, 9, 15, 20, 22).
@@ -286,7 +286,7 @@ done
 | 7 | `FEATURES_CLUSTERING = [...]` | Elige 5 variables: recencia, frecuencia, gasto, devoluciones y antigüedad. | Rango y media de cada una. | «`avg_order_value` fuera: duplicaría el peso del dinero.» |
 | 9 | `scaler = StandardScaler()` | Estandariza. | Medias ≈ 0, desviaciones ≈ 1. | «Si no, los euros dominarían la distancia.» |
 | ▶ 11 | `k_range = range(2, 8)` | Inercia y silueta para k = 2…7. | k = 4: inercia 5.494,4, silueta 0,247. | «El codo está en 4. k = 6 tiene algo más de silueta, pero parte a los VIP sin dar acciones nuevas.» |
-| ▶ 15 | `# 5.1 Ajust del model K-Means definitiu amb k=4` | Ajusta K-Means y compara 5 semillas con el ARI. | ARI 0,993–0,995. | «Cambiando la semilla salen prácticamente los mismos grupos.» |
+| ▶ 15 | `# 5.1 Ajust del model K-Means definitiu amb k=4` | Ajusta K-Means y compara 5 semillas con el ARI. | ARI 0,985–0,995. | «Cambiando la semilla salen prácticamente los mismos grupos.» |
 | 17 | `dbscan = DBSCAN(eps=0.9, min_samples=8)` | Contraste por densidad. | 171 clientes (8,6 %) como ruido. | «DBSCAN no sustituye a K-Means: nos marca los casos extremos, como súper-VIPs o devoluciones del 100 %.» |
 | 20 | `pca = PCA(n_components=2, ...)` | Proyección a 2D para dibujar. | 54,8 % de varianza explicada. | «Solo para visualizar; el clustering se hace en 5 dimensiones.» |
 | ▶ 23 | `COLS_ANALISI = [...]` | Perfiles en unidades reales. | VIPs 31,9 % de clientes y 66,4 % de facturación; Ocasionales 40,4 %; Alta devolución 30 %; Inactivos 248 días. | «Cada perfil tiene su acción comercial y su KPI.» |

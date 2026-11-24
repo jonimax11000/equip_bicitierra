@@ -228,7 +228,7 @@ Probamos de 2 a 7 grupos. El codo está en cuatro, con una silueta de 0,247. Sei
 
 > ▶ **17:00 · Celda 15, ejecutarla. Después la salida de la 17.**
 
-Con distintas semillas salen prácticamente los mismos grupos: ARI de 0,993 a 0,995. Y DBSCAN, como contraste, marca 171 clientes como casos extremos, que revisamos aparte.
+Con distintas semillas salen prácticamente los mismos grupos: ARI de 0,985 a 0,995. Y DBSCAN, como contraste, marca 171 clientes como casos extremos, que revisamos aparte.
 
 > ▶ **17:15 · Celda 23, solo la salida.**
 
